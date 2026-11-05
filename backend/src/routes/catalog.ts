@@ -217,11 +217,7 @@ for (const [path, model, schema] of [
   ['assets', 'patrimony', assetSchema],
 ] as const) {
   app.get('/' + path, async (_req, res) =>
-    res.json(
-      await (db[model] as any).findMany({
-        orderBy: path === 'assets' ? { number: 'asc' } : { name: 'asc' },
-      }),
-    ),
+    res.json(await (db[model] as any).findMany({ orderBy: { name: 'asc' } })),
   );
   const roles =
     path === 'assets' ? ['ADMIN', 'MANAGER'] : path === 'categories' ? writers : ['ADMIN'];
