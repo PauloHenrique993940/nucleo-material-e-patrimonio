@@ -65,7 +65,7 @@ export function Entities({ kind }: { kind: string }) {
     [category, setCategory] = useState(''),
     [stock, setStock] = useState(''),
     [expiry, setExpiry] = useState(''),
-    [sort, setSort] = useState('name'),
+    [sort, setSort] = useState(kind === 'assets' ? 'number' : 'name'),
     [desc, setDesc] = useState(false),
     [page, setPage] = useState(1),
     [editor, setEditor] = useState<Row | undefined | null>(null),
@@ -158,6 +158,10 @@ export function Entities({ kind }: { kind: string }) {
     if (kind === 'materials' && !data.supplierId) data.supplierId = null;
     try {
       await api(`/${kind}${editor?.id ? '/' + editor.id : ''}`, editor?.id ? 'PUT' : 'POST', data);
+      if (kind === 'assets') {
+        setSort('number');
+        setDesc(false);
+      }
       toast('Cadastro salvo com sucesso.');
       setEditor(null);
       await invalidate();
