@@ -1,3 +1,4 @@
+import { categoryLabel } from '../utils/format';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import QRCode from 'qrcode';
@@ -173,7 +174,7 @@ export function QrLabelEditor() {
               <option value="">Todas as categorias</option>
               {categories.map(([id, name]) => (
                 <option key={id} value={id}>
-                  {name}
+                  {categoryLabel(name)}
                 </option>
               ))}
             </select>

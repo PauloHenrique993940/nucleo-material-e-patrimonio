@@ -1,3 +1,4 @@
+import { CategoryDistribution } from '../components/CategoryDistribution';
 import { useDashboard } from '../hooks/useDashboard';
 import { Link } from 'react-router-dom';
 import { useApp } from '../contexts/AppContext';
@@ -9,10 +10,10 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Wallet,
-  Building2,
   ArrowRight,
-  Truck,
-  Network,
+  ClipboardList,
+  ClipboardCheck,
+  ArrowLeftRight,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -22,13 +23,21 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
-  PieChart,
-  Pie,
-  Cell,
   LineChart,
   Line,
 } from 'recharts';
 import { currency, date } from '../utils/format';
+const compactNumber = (value: number) =>
+  new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+const chartTooltipStyle = {
+  background: 'var(--surface)',
+  border: '1px solid var(--border)',
+  borderRadius: 10,
+  color: 'var(--text)',
+  maxWidth: 280,
+  whiteSpace: 'normal' as const,
+  overflowWrap: 'anywhere' as const,
+};
 export function Dashboard() {
   const query = useDashboard();
   const { user } = useApp();
@@ -42,43 +51,47 @@ export function Dashboard() {
     );
   const d = query.data;
   const cards = [
-    ['Materiais cadastrados', d.cards.materials, Package],
-    ['Sem estoque', d.cards.empty, PackageX],
-    ['Entradas no mês', d.cards.entries, ArrowDownLeft],
-    ['Saídas no mês', d.cards.exits, ArrowUpRight],
-    ['Bens patrimoniais', d.cards.assets, Building2],
+    ['SKUs ativos', d.cards.materials, Package],
+    ['Materiais zerados', d.cards.empty, PackageX],
+    ['Recebimentos no mês', d.cards.entries, ArrowDownLeft],
+    ['Baixas no mês', d.cards.exits, ArrowUpRight],
   ] as const;
   const summary = [
-    ['Materiais com estoque baixo', d.cards.low, TriangleAlert, 'warning'],
-    ['Quantidade de itens no estoque', d.cards.quantity, Boxes, 'quantity'],
-    ['Custo total do estoque', currency(d.cards.value), Wallet, 'value'],
+    ['Materiais abaixo do ponto de pedido', d.cards.low, TriangleAlert, 'warning'],
+    ['Unidades em estoque', d.cards.quantity, Boxes, 'quantity'],
+    ['Valor do estoque', currency(d.cards.value), Wallet, 'value'],
   ] as const;
   const shortcuts = [
-    ['/materials', 'Materiais', 'Cadastro de materiais.', Boxes],
-    ['/entries', 'Entradas', 'Gerenciar entradas de materiais no estoque.', Package],
-    ['/exits', 'Saídas', 'Gerenciar saídas de materiais do estoque.', Package],
-    ['/assets', 'Patrimônio', 'Consultar e gerenciar bens patrimoniais.', Building2],
-    ['/suppliers', 'Fornecedores', 'Cadastro de fornecedores.', Truck],
-    ['/departments', 'Setores', 'Cadastro de setores.', Network],
+    ['/entries', 'Receber materiais', 'Conferir a nota e registrar a entrada.', ArrowDownLeft],
+    ['/exits', 'Separar e dar baixa', 'Registrar entrega e consumo por setor.', ArrowUpRight],
+    ['/material-requests', 'Atender requisições', 'Acompanhar solicitações dos setores.', ClipboardList],
+    ['/stock-center', 'Contar e repor', 'Inventário físico e planejamento de reposição.', ClipboardCheck],
+    ['/materials', 'Consultar posição', 'Localizar material, saldo e endereço.', Boxes],
+    ['/movements', 'Rastrear movimentações', 'Consultar o histórico de entradas e baixas.', ArrowLeftRight],
   ] as const;
   return (
     <div className="reference-dashboard">
       <div className="page-heading dashboard-heading">
-        <h1>Dashboard</h1>
+        <div>
+          <span className="eyebrow">ROTINA DO ALMOXARIFADO</span>
+          <h1>Painel operacional</h1>
+          <p>Acompanhe saldos, recebimentos, baixas e reposições.</p>
+        </div>
       </div>
       <div className="dashboard-summary">
         {summary.map(([label, value, Icon, tone]) => (
-          <article className={'summary-card summary-' + tone} key={label}>
+          <Link className={'summary-card summary-' + tone + ' dashboard-card-link'} key={label} to="/materials" aria-label={`Acessar materiais: ${label}`}>
             <div>
               <span>{label}</span>
               <strong>{typeof value === 'number' ? value.toLocaleString('pt-BR') : value}</strong>
             </div>
             <Icon size={32} aria-hidden="true" />
-          </article>
+            <span className="dashboard-access-cue">Acessar <ArrowRight size={16} aria-hidden="true" /></span>
+          </Link>
         ))}
       </div>
       <section className="dashboard-shortcuts" aria-labelledby="shortcuts-heading">
-        <h2 id="shortcuts-heading">Atalhos</h2>
+        <h2 id="shortcuts-heading">Operações do almoxarifado</h2>
         <div className="shortcut-grid">
           {shortcuts
             .filter(([path]) => !(user?.role === 'VIEWER' && ['/entries', '/exits'].includes(path)))
@@ -93,7 +106,7 @@ export function Dashboard() {
       </section>
       <div className="stat-grid">
         {cards.map(([label, value, Icon], i) => (
-          <article className="stat-card" key={label}>
+          <Link className="stat-card dashboard-card-link" key={label} to={['/materials', '/materials', '/entries', '/exits'][i]} aria-label={`Acessar ${label}`}>
             <div className={`stat-icon tone-${[0, 3, 4, 5, 7][i]}`}>
               <Icon size={20} />
             </div>
@@ -108,21 +121,38 @@ export function Dashboard() {
                     ? 'Unidades entregues no mês'
                     : 'Dados do cadastro atual'}
             </small>
-          </article>
+            <span className="dashboard-access-cue">Acessar <ArrowRight size={16} aria-hidden="true" /></span>
+          </Link>
         ))}
       </div>
       <div className="chart-grid">
         <section className="card">
           <div className="card-heading">
             <h2>Entradas e saídas</h2>
-            <span>Últimos 12 meses</span>
+            <Link to="/reports">Ver relatórios <ArrowRight size={15} aria-hidden="true" /></Link>
           </div>
-          <ResponsiveContainer width="100%" height={250}>
+          <ResponsiveContainer width="100%" height={320}>
             <BarChart data={d.series}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-              <YAxis width={40} />
-              <Tooltip />
+              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+              <XAxis
+                dataKey="month"
+                tick={{ fontSize: 14 }}
+                tickLine={false}
+                axisLine={false}
+                minTickGap={12}
+              />
+              <YAxis
+                width={56}
+                allowDecimals={false}
+                tickFormatter={compactNumber}
+                tickLine={false}
+                axisLine={false}
+              />
+              <Tooltip
+                formatter={(value) => Number(value).toLocaleString('pt-BR')}
+                contentStyle={chartTooltipStyle}
+                labelStyle={{ color: 'var(--text)', fontWeight: 600 }}
+              />
               <Bar
                 isAnimationActive={false}
                 dataKey="entrada"
@@ -144,52 +174,11 @@ export function Dashboard() {
             <span>● Saídas</span>
           </div>
         </section>
-        <section className="card">
-          <div className="card-heading">
-            <h2>Materiais por categoria</h2>
-            <span>Cadastros ativos</span>
-          </div>
-          {d.categories.length ? (
-            <>
-              <ResponsiveContainer width="100%" height={215}>
-                <PieChart>
-                  <Pie
-                    isAnimationActive={false}
-                    data={d.categories}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={65}
-                    outerRadius={90}
-                    paddingAngle={3}
-                  >
-                    {d.categories.map((_: unknown, i: number) => (
-                      <Cell
-                        key={i}
-                        fill={
-                          ['#19456b', '#168064', '#c65a12', '#d69a27', '#6d8ba3', '#4e988a'][i % 6]
-                        }
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="category-legend">
-                {d.categories.map((c: any) => (
-                  <span key={c.name}>
-                    {c.name} <b>{c.value}</b>
-                  </span>
-                ))}
-              </div>
-            </>
-          ) : (
-            <p className="empty">Cadastre materiais para visualizar a distribuição.</p>
-          )}
-        </section>
+        <CategoryDistribution categories={d.categories} />
         <section className="card">
           <div className="card-heading">
             <h2>Mais movimentados</h2>
-            <span>Últimos 12 meses</span>
+            <Link to="/movements">Ver movimentações <ArrowRight size={15} aria-hidden="true" /></Link>
           </div>
           {d.top.length ? (
             <div
@@ -209,8 +198,18 @@ export function Dashboard() {
                     margin={{ top: 8, right: 24, bottom: 8, left: 8 }}
                     barSize={28}
                   >
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                    <XAxis type="number" allowDecimals={false} />
+                    <CartesianGrid
+                      stroke="var(--border)"
+                      strokeDasharray="3 3"
+                      horizontal={false}
+                    />
+                    <XAxis
+                      type="number"
+                      allowDecimals={false}
+                      tickFormatter={compactNumber}
+                      tickLine={false}
+                      axisLine={false}
+                    />
                     <YAxis
                       type="category"
                       dataKey="name"
@@ -226,12 +225,16 @@ export function Dashboard() {
                         </g>
                       )}
                     />
-                    <Tooltip />
+                    <Tooltip
+                      formatter={(value) => Number(value).toLocaleString('pt-BR')}
+                      contentStyle={chartTooltipStyle}
+                      labelStyle={{ color: 'var(--text)', fontWeight: 600 }}
+                    />
                     <Bar
                       isAnimationActive={false}
                       dataKey="quantity"
                       name="Quantidade"
-                      fill="#174b70"
+                      fill="var(--chart-stock)"
                       radius={[0, 4, 4, 0]}
                     />
                   </BarChart>
@@ -245,14 +248,30 @@ export function Dashboard() {
         <section className="card">
           <div className="card-heading">
             <h2>Evolução do estoque</h2>
-            <span>Saldo por mês de registro</span>
+            <Link to="/materials">Ver estoque <ArrowRight size={15} aria-hidden="true" /></Link>
           </div>
           <ResponsiveContainer width="100%" height={240}>
             <LineChart data={d.series}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-              <YAxis width={45} />
-              <Tooltip />
+              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+              <XAxis
+                dataKey="month"
+                tick={{ fontSize: 11 }}
+                tickLine={false}
+                axisLine={false}
+                minTickGap={12}
+              />
+              <YAxis
+                width={56}
+                allowDecimals={false}
+                tickFormatter={compactNumber}
+                tickLine={false}
+                axisLine={false}
+              />
+              <Tooltip
+                formatter={(value) => Number(value).toLocaleString('pt-BR')}
+                contentStyle={chartTooltipStyle}
+                labelStyle={{ color: 'var(--text)', fontWeight: 600 }}
+              />
               <Line
                 isAnimationActive={false}
                 type="monotone"
@@ -260,7 +279,8 @@ export function Dashboard() {
                 name="Saldo"
                 stroke="var(--chart-stock)"
                 strokeWidth={3}
-                dot={false}
+                dot={{ r: 3, strokeWidth: 2, fill: 'var(--surface)' }}
+                activeDot={{ r: 5 }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -283,7 +303,7 @@ export function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {d.latest.map((m: any) => (
+              {d.latest.map((m) => (
                 <tr key={m.id}>
                   <td>{date(m.date)}</td>
                   <td>

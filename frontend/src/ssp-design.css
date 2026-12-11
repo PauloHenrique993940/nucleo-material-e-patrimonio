@@ -1,0 +1,687 @@
+/* Visual system for the SSP-BA materials and logistics workspace. */
+:root {
+  --bg: #f4f7fb;
+  --panel: #ffffff;
+  --surface: #ffffff;
+  --text: #172b3f;
+  --muted: #637487;
+  --border: #d9e2ec;
+  --primary: #0057c8;
+  --primary-hover: #003b8f;
+  --button: #0057c8;
+  --button-hover: #003b8f;
+  --section-heading: #003b8f;
+  --soft: #eaf2ff;
+  --input: #ffffff;
+  --focus: #1673db;
+  --accent: #e30613;
+  --success: #16734a;
+  --warning: #8b5b00;
+  --danger: #bd0010;
+  --shadow: 0 8px 24px rgb(18 42 76 / 7%);
+}
+:root[data-theme='dark'] {
+  --bg: #111b2a;
+  --panel: #172638;
+  --surface: #1b2c40;
+  --text: #e7edf5;
+  --muted: #aab8c8;
+  --border: #35495f;
+  --primary: #78b4ff;
+  --primary-hover: #9ac6ff;
+  --button: #1757a5;
+  --button-hover: #236bc2;
+  --section-heading: #142b45;
+  --soft: #223953;
+  --input: #15263a;
+  --focus: #8dc1ff;
+  --accent: #ff5863;
+  --success: #53c28b;
+  --warning: #f1c15b;
+  --danger: #ff737b;
+  --shadow: 0 8px 24px rgb(0 0 0 / 20%);
+}
+
+body { background: var(--bg); color: var(--text); }
+.app-shell { background: var(--bg); }
+.app-shell .sidebar {
+  background: #092c57;
+  border-right: 1px solid #174577;
+}
+.app-shell .sidebar nav a { color: #dce8f6; border-radius: 7px; }
+.app-shell .sidebar nav a svg { color: #b6cce6; }
+.app-shell .sidebar nav a:hover { background: #164477; }
+.app-shell .sidebar nav a.active {
+  color: #fff;
+  background: #1553a0;
+  box-shadow: inset 3px 0 #e30613;
+}
+.app-shell .sidebar nav a.active svg { color: #fff; }
+.app-shell .sidebar-bottom { border-color: #ffffff24; }
+.app-shell .topbar {
+  background: #fff;
+  color: #172b3f;
+  border-bottom: 3px solid #e30613;
+  box-shadow: 0 2px 10px rgb(18 42 76 / 5%);
+}
+.app-shell .topbar .header-brand,
+.app-shell .topbar .header-brand span,
+.app-shell .topbar .topbar-actions > button,
+.app-shell .topbar .notifications > button,
+.app-shell .topbar .sidebar-toggle,
+.app-shell .topbar .mobile-menu { color: #26445f; }
+.app-shell .topbar .header-brand > svg { color: #0057c8; }
+.app-shell .topbar .global-search { background: #f3f6fa; border: 1px solid #e1e8f0; border-radius: 8px; }
+.app-shell .topbar .global-search input { color: #172b3f; }
+.app-shell .topbar .global-search input::placeholder { color: #76889b; }
+.app-shell .topbar .user-label { border-color: #d9e2ec; color: #172b3f; }
+.app-shell .topbar .user-label small { color: #637487; }
+.app-shell .page-content { max-width: 1640px; }
+.app-shell .page-heading h1 { color: #123b68; }
+.app-shell .eyebrow { color: #0057c8; }
+
+button, .button, input, select, textarea { border-radius: 7px; }
+button.primary, .primary { background: #0057c8; border-color: #0057c8; color: #fff; }
+button.primary:hover, .primary:hover { background: #003b8f; border-color: #003b8f; }
+input:focus-visible, select:focus-visible, textarea:focus-visible,
+button:focus-visible, a:focus-visible { outline-color: #1673db; }
+.card, .stat-card, .summary-card, .shortcut-card {
+  border-color: #d9e2ec;
+  box-shadow: 0 4px 16px rgb(18 42 76 / 5%);
+}
+
+/* Tables and operational lists */
+.app-shell .table-wrap { border-color: #d9e2ec; }
+.app-shell th { color: #435d77; background: #eef3f8; border-color: #d9e2ec; }
+.app-shell td { border-color: #e8edf3; }
+.app-shell tbody tr:nth-child(even) { background: #fafbfd; }
+.app-shell tbody tr:hover { background: #f0f6ff; }
+.app-shell .entity-table th .sort-button:hover { color: #0057c8; }
+.app-shell .entity-table td[data-column='code'] { color: #003b8f; }
+.app-shell .row-actions button:hover { border-color: #9cbce4; background: #eff6ff; color: #0057c8; }
+.app-shell .badge.normal { color: #17673d; background: #e4f3e9; }
+.app-shell .badge.low { color: #805300; background: #fff1d6; }
+.app-shell .badge.critical { color: #a31b27; background: #ffe9eb; }
+.app-shell .record-count { color: #174c89; background: #eaf2ff; }
+
+/* Request portal and order-detail dialog shown in the supplied reference. */
+.app-shell.request-portal { background: var(--bg); }
+.request-portal-header {
+  background: #fff;
+  border-bottom: 3px solid #e30613;
+  box-shadow: 0 3px 14px rgb(18 42 76 / 6%);
+}
+.request-portal-brand strong { color: #003b8f; }
+.request-portal-account button { border-radius: 7px; }
+.request-portal-content { max-width: 1500px; }
+.app-modal {
+  border: 1px solid #d9e2ec;
+  border-radius: 14px;
+  box-shadow: 0 24px 72px rgb(7 30 56 / 28%);
+}
+.app-modal::backdrop { background: rgb(9 29 52 / 66%); backdrop-filter: blur(3px); }
+.app-modal .dialog-heading {
+  background: linear-gradient(110deg, #003b8f, #075fc4);
+  border-bottom: 3px solid #e30613;
+}
+.app-modal .dialog-icon { border-radius: 9px; }
+.app-modal .dialog-heading button { border-radius: 8px; }
+.app-modal .dialog-body { background: #f8fafc; }
+.app-modal .request-detail { gap: 18px; }
+.app-modal .request-detail > section { min-width: 0; }
+.app-modal .request-detail > section > h3,
+.app-modal .request-detail-heading strong { color: #173b5f; }
+.app-modal .request-detail-heading {
+  align-items: center;
+  padding: 17px 18px;
+  background: #fff;
+  border: 1px solid #dce5ef;
+  border-radius: 10px;
+}
+.app-modal .request-detail-heading small { color: #65778a; }
+.app-modal .request-status-notice {
+  border: 1px solid #d7e5f5;
+  border-left: 4px solid #0057c8;
+  border-radius: 9px;
+  background: #eaf2ff;
+}
+.app-modal .request-notice-shipped { border-left-color: #6a45b8; background: #f1edfb; }
+.app-modal .request-notice-received { border-left-color: #16734a; background: #e9f6ee; }
+.app-modal .request-notice-rejected,
+.app-modal .request-notice-cancelled { border-left-color: #bd0010; background: #fff0f2; }
+.app-modal .request-portable-actions {
+  border-color: #d7e5f5;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f1f6fd, #fff);
+}
+.app-modal .request-portable-actions > div:first-child > strong { color: #173b5f; }
+.app-modal .request-portable-actions .primary { background: #0057c8; border-color: #0057c8; }
+.app-modal .request-cart { border-color: #dce5ef; border-radius: 9px; background: #fff; }
+.app-modal .request-cart-item { padding: 14px 16px; }
+.app-modal .request-cart-item + .request-cart-item { border-top: 1px solid #e8edf3; }
+.app-modal .request-cart-item small:first-child { color: #6a7d90; font-family: Consolas, 'Courier New', monospace; }
+.app-modal .request-approved-total { color: #16734a; }
+.app-modal .request-timeline { border-color: #ccd9e7; }
+.app-modal .request-timeline li::before { background: #0057c8; box-shadow: 0 0 0 4px #eaf2ff; }
+.app-modal .request-action-confirm { border-color: #d5e2f0; border-radius: 10px; background: #eef4fb; }
+
+@media (max-width: 760px) {
+  .app-modal-wide { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); }
+  .app-modal .dialog-body { padding: 16px; }
+  .app-modal .request-detail-heading { align-items: flex-start; flex-direction: column; }
+  .request-portal-header { padding: 15px; }
+}
+
+/* Cores próprias para distinguir cada bloco do painel operacional. */
+.app-shell .dashboard-summary .summary-card:nth-child(1) {
+  background: #fff7e8;
+  border-color: #f0d6a8;
+  border-left-color: #c47a09;
+  --summary-color: #a45e00;
+}
+.app-shell .dashboard-summary .summary-card:nth-child(2) {
+  background: #edf5ff;
+  border-color: #ccdef7;
+  border-left-color: #2766b1;
+  --summary-color: #205a9d;
+}
+.app-shell .dashboard-summary .summary-card:nth-child(3) {
+  background: #eaf7f0;
+  border-color: #cbe8d6;
+  border-left-color: #218052;
+  --summary-color: #1b7448;
+}
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(1) {
+  background: #eaf7f0; border-color: #cbe8d6;
+}
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(1) > svg { color: #218052; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(1) .shortcut-label { color: #17663f; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(2) {
+  background: #fff1e8; border-color: #f1d5c2;
+}
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(2) > svg { color: #bf5c19; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(2) .shortcut-label { color: #98430d; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(3) {
+  background: #edf4ff; border-color: #ceddf4;
+}
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(3) > svg { color: #356cb4; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(3) .shortcut-label { color: #285b9d; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(4) {
+  background: #f2edff; border-color: #dcd1f5;
+}
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(4) > svg { color: #7653b5; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(4) .shortcut-label { color: #62429d; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(5) {
+  background: #e8f7f8; border-color: #c8e8ea;
+}
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(5) > svg { color: #087f8c; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(5) .shortcut-label { color: #086c76; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(6) {
+  background: #fff0f1; border-color: #f0d0d4;
+}
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(6) > svg { color: #b33b49; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(6) .shortcut-label { color: #972e3b; }
+.app-shell .dashboard-shortcuts .shortcut-card:hover { filter: brightness(.98); }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card .shortcut-label {
+  padding: 0;
+  color: #173b5f;
+  background: transparent;
+  border-radius: 0;
+}
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card p { color: #526779; }
+.app-shell .stat-grid > .stat-card:nth-child(1) { background: #edf4ff; border-top: 3px solid #356cb4; }
+.app-shell .stat-grid > .stat-card:nth-child(2) { background: #fff0f1; border-top: 3px solid #b33b49; }
+.app-shell .stat-grid > .stat-card:nth-child(3) { background: #eaf7f0; border-top: 3px solid #218052; }
+.app-shell .stat-grid > .stat-card:nth-child(4) { background: #fff3e8; border-top: 3px solid #bf6a1c; }
+.app-shell .stat-grid > .stat-card:nth-child(1) .stat-icon { color: #285b9d; background: #dceaff; }
+.app-shell .stat-grid > .stat-card:nth-child(2) .stat-icon { color: #972e3b; background: #ffdcdf; }
+.app-shell .stat-grid > .stat-card:nth-child(3) .stat-icon { color: #17663f; background: #d5efdf; }
+.app-shell .stat-grid > .stat-card:nth-child(4) .stat-icon { color: #98430d; background: #ffe4ca; }
+/* Dashboard readability: larger cards, type and table rows. */
+.app-shell .sidebar nav a { font-size: 15px; }
+.app-shell .sidebar-bottom { font-size: 14px; }
+.app-shell .sidebar-bottom small { font-size: 12px; }
+.app-shell .page-content { padding: 30px; }
+.app-shell .dashboard-heading h1 { font-size: 32px; }
+.app-shell .dashboard-heading p { font-size: 16px; }
+.app-shell .dashboard-heading .eyebrow { font-size: 13px; }
+.reference-dashboard .dashboard-summary { gap: 20px; }
+.reference-dashboard .summary-card { min-height: 138px; padding: 24px; }
+.reference-dashboard .summary-card span { max-width: 260px; font-size: 15px; }
+.reference-dashboard .summary-card strong { font-size: 27px; }
+.reference-dashboard .summary-card > svg { width: 36px; height: 36px; }
+.reference-dashboard .dashboard-shortcuts { margin: 28px 0 34px; }
+.reference-dashboard .dashboard-shortcuts h2 { font-size: 26px; margin-bottom: 18px; }
+.reference-dashboard .shortcut-grid { gap: 18px; }
+.reference-dashboard .shortcut-card { min-height: 145px; padding: 22px 18px; }
+.reference-dashboard .shortcut-card > svg { width: 38px; height: 38px; }
+.reference-dashboard .shortcut-label { padding: 7px 16px; font-size: 16px; }
+.reference-dashboard .shortcut-card p { max-width: 290px; margin-top: 10px; font-size: 15px; }
+.reference-dashboard .stat-grid { gap: 18px; margin-bottom: 28px; }
+.reference-dashboard .stat-card { min-height: 145px; padding: 22px 24px; }
+.reference-dashboard .stat-card > span { font-size: 16px; margin-bottom: 12px; }
+.reference-dashboard .stat-card strong { font-size: 36px; }
+.reference-dashboard .stat-card small { font-size: 14px; }
+.reference-dashboard .stat-icon { padding: 11px; }
+.reference-dashboard .chart-grid { gap: 20px; }
+.reference-dashboard .card { padding: 26px; }
+.reference-dashboard .card-heading { margin-bottom: 20px; }
+.reference-dashboard .card-heading h2 { font-size: 20px; }
+.reference-dashboard .card-heading > span { font-size: 15px; }
+.reference-dashboard .chart-legend { font-size: 15px; }
+.reference-dashboard .category-distribution-summary strong { font-size: 34px; }
+.reference-dashboard .category-distribution-summary span { font-size: 15px; }
+.reference-dashboard .category-distribution-caption,
+.reference-dashboard .category-distribution-note { font-size: 14px; }
+.reference-dashboard .category-distribution-columns { font-size: 13px; }
+.reference-dashboard .category-distribution-row { padding: 13px 0; }
+.reference-dashboard .category-distribution-rank { font-size: 14px; }
+.reference-dashboard .category-distribution-name { font-size: 14px; line-height: 1.45; }
+.reference-dashboard .category-distribution-value strong { font-size: 16px; }
+.reference-dashboard .category-distribution-value small { font-size: 13px; }
+.reference-dashboard .category-distribution-track { height: 8px; }
+.reference-dashboard .ranking-chart-label { font-size: 14px; line-height: 20px; }
+.reference-dashboard .recharts-cartesian-axis-tick { font-size: 13px; }
+.app-shell table { font-size: 16px; }
+.app-shell table th { font-size: 15px; padding: 14px 12px; }
+.app-shell table td { font-size: 16px; line-height: 1.5; padding: 13px 12px; }
+@media (max-width: 900px) {
+  .app-shell .page-content { padding: 24px 18px; }
+  .reference-dashboard .summary-card { padding: 20px 16px; }
+  .reference-dashboard .summary-card span { font-size: 14px; }
+}
+@media (max-width: 600px) {
+  .app-shell .page-content { padding: 20px 14px; }
+  .app-shell .dashboard-heading h1 { font-size: 28px; }
+  .reference-dashboard .summary-card { min-height: 118px; }
+  .reference-dashboard .shortcut-card { min-height: 132px; }
+  .reference-dashboard .stat-grid { grid-template-columns: 1fr; }
+  .reference-dashboard .chart-grid { grid-template-columns: 1fr; }
+  .reference-dashboard .card { padding: 20px; }
+  .app-shell table { min-width: 720px; }
+}
+.app-shell .materials-table,
+.app-shell .entity-table { font-size: 16px; }
+.app-shell .materials-table th,
+.app-shell .entity-table th { font-size: 15px; padding: 14px 12px; }
+.app-shell .materials-table td,
+.app-shell .entity-table td { font-size: 16px; line-height: 1.5; padding: 13px 12px; }
+/* Área de trabalho e legibilidade ampliadas em todas as páginas internas. */
+.app-shell .workspace { flex: 1 1 auto; width: auto; min-width: 0; }
+.app-shell .page-content {
+  width: 100%;
+  max-width: none !important;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 32px clamp(24px, 3vw, 52px);
+}
+.app-shell .page-heading h1 { font-size: 32px; }
+.app-shell .page-heading p,
+.app-shell .page-content > p { font-size: 16px; line-height: 1.55; }
+.app-shell .eyebrow { font-size: 14px; }
+.app-shell .card { width: 100%; box-sizing: border-box; padding: 26px; }
+.app-shell .card-heading h2 { font-size: 20px; }
+.app-shell .card-heading > span { font-size: 15px; }
+.app-shell .stat-card { min-height: 138px; padding: 22px 24px; }
+.app-shell .stat-card > span { font-size: 16px; }
+.app-shell .stat-card strong { font-size: 34px; }
+.app-shell .stat-card small { font-size: 14px; }
+.app-shell input,
+.app-shell select,
+.app-shell textarea,
+.app-shell .search-input,
+.app-shell .search-input input { font-size: 16px; }
+.app-shell input,
+.app-shell select,
+.app-shell .search-input { min-height: 44px; }
+.app-shell button { font-size: 15px; }
+.app-shell table { width: 100%; font-size: 16px; }
+.app-shell table th { font-size: 15px; line-height: 1.4; padding: 14px 12px; }
+.app-shell table td { font-size: 16px; line-height: 1.5; padding: 13px 12px; }
+.app-shell .materials-table,
+.app-shell .entity-table { font-size: 16px; }
+.app-shell .materials-table th,
+.app-shell .entity-table th { font-size: 15px; padding: 14px 12px; }
+.app-shell .materials-table td,
+.app-shell .entity-table td { font-size: 16px; line-height: 1.5; padding: 13px 12px; }
+.app-shell .filters,
+.app-shell .table-toolbar { gap: 12px; }
+.app-shell .filters label,
+.app-shell .table-toolbar label { font-size: 15px; }
+@media (max-width: 900px) {
+  .app-shell .page-content { padding: 26px 20px; }
+  .app-shell .page-heading h1 { font-size: 29px; }
+  .app-shell .card { padding: 22px; }
+}
+@media (max-width: 600px) {
+  .app-shell .page-content { padding: 20px 14px; }
+  .app-shell .page-heading h1 { font-size: 27px; }
+  .app-shell .card { padding: 18px; }
+  .app-shell table { min-width: 720px; }
+  .app-shell .filters { grid-template-columns: 1fr; }
+}
+/* Tons escuros nos cards do painel, com texto claro de alto contraste. */
+.app-shell .dashboard-summary .summary-card:nth-child(1) { background: #754000; border-color: #925a16; border-left-color: #f0a43b; --summary-color: #fff; }
+.app-shell .dashboard-summary .summary-card:nth-child(2) { background: #173f73; border-color: #315d91; border-left-color: #73aaf0; --summary-color: #fff; }
+.app-shell .dashboard-summary .summary-card:nth-child(3) { background: #145638; border-color: #327651; border-left-color: #68c78d; --summary-color: #fff; }
+.app-shell .dashboard-summary .summary-card strong { color: #fff; }
+.app-shell .dashboard-summary .summary-card > svg { color: #fff; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(1) { background: #175b3a; border-color: #29764f; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(2) { background: #843b0b; border-color: #a95720; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(3) { background: #1c467f; border-color: #3867a4; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(4) { background: #513879; border-color: #70539b; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(5) { background: #075a64; border-color: #13747e; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card:nth-child(6) { background: #762b37; border-color: #98434e; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card > svg,
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card .shortcut-label,
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card p { color: #fff; }
+.app-shell .dashboard-shortcuts .shortcut-card:hover { filter: brightness(1.12); }
+.app-shell .stat-grid > .stat-card:nth-child(1) { background: #173f73; border-top-color: #73aaf0; }
+.app-shell .stat-grid > .stat-card:nth-child(2) { background: #762b37; border-top-color: #f08491; }
+.app-shell .stat-grid > .stat-card:nth-child(3) { background: #145638; border-top-color: #68c78d; }
+.app-shell .stat-grid > .stat-card:nth-child(4) { background: #843b0b; border-top-color: #ffad62; }
+.app-shell .stat-grid > .stat-card > span,
+.app-shell .stat-grid > .stat-card > strong,
+.app-shell .stat-grid > .stat-card > small { color: #fff; }
+.app-shell .stat-grid > .stat-card .stat-icon { color: #102b45; background: #ffffffd9; border-color: #fff; }
+/* Contraste explícito para rótulos e ícones nos cards escuros. */
+.app-shell .dashboard-summary .summary-card > div > span { color: #fff !important; font-weight: 700; }
+.app-shell .dashboard-summary .summary-card > svg { color: #fff !important; stroke: #fff; }
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card > svg {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card .shortcut-label {
+  color: #fff !important;
+  font-size: 17px;
+  font-weight: 700;
+}
+.app-shell .dashboard-shortcuts .shortcut-grid > .shortcut-card p {
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 500;
+}
+.app-shell .stat-grid > .stat-card > span,
+.app-shell .stat-grid > .stat-card > strong,
+.app-shell .stat-grid > .stat-card > small { color: #fff !important; }
+/* Cards e gráficos do painel oferecem navegação explícita. */
+.app-shell .dashboard-card-link {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app-shell .dashboard-card-link:hover {
+  text-decoration: none;
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+.app-shell .dashboard-card-link:focus-visible,
+.app-shell .card-heading a:focus-visible {
+  outline: 3px solid #ffbf47;
+  outline-offset: 3px;
+}
+.app-shell .dashboard-access-cue {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.app-shell .dashboard-card-link:hover .dashboard-access-cue { text-decoration-thickness: 2px; }
+.app-shell .reference-dashboard .summary-card { padding-bottom: 34px; }
+.app-shell .reference-dashboard .stat-card { padding-bottom: 34px; }
+.app-shell .reference-dashboard .card-heading a {
+  color: #124987;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.app-shell .reference-dashboard .dashboard-access-cue {
+  margin: 0;
+  max-width: none;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.2;
+  text-transform: none;
+}
+/* Tipografia acessível e consistente em todas as telas. */
+body { font-size: 16px; line-height: 1.55; }
+.app-shell .page-content,
+.app-modal,
+.request-portal { font-size: 16px; line-height: 1.55; }
+.app-shell .page-content :where(p, span, small, label, td, input, select, textarea, button, a),
+.app-modal :where(p, span, small, label, td, input, select, textarea, button, a),
+.request-portal :where(p, span, small, label, td, input, select, textarea, button, a) {
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.app-shell .page-content p,
+.app-modal p,
+.request-portal p { font-size: 16px; line-height: 1.55; }
+.app-shell .page-content small,
+.app-modal small,
+.request-portal small { font-size: 14px; line-height: 1.45; }
+.app-shell .page-content label,
+.app-modal label,
+.request-portal label { font-size: 15px; font-weight: 600; }
+.app-shell .page-content input,
+.app-shell .page-content select,
+.app-shell .page-content textarea,
+.app-modal input,
+.app-modal select,
+.app-modal textarea,
+.request-portal input,
+.request-portal select,
+.request-portal textarea { font-size: 16px; }
+.app-shell .page-content button,
+.app-modal button,
+.request-portal button { font-size: 15px; font-weight: 600; }
+.app-shell .page-content table th,
+.app-modal table th,
+.request-portal table th { font-size: 15px; font-weight: 700; }
+.app-shell .page-content table td,
+.app-modal table td,
+.request-portal table td { font-size: 16px; }
+.app-shell .page-content .badge,
+.app-shell .page-content .status-badge { font-size: 14px; font-weight: 600; }
+.app-shell .page-content :where(h2, h3) { line-height: 1.3; }
+/* Ampliação adicional da fonte em todo o sistema. */
+.app-shell .page-content { font-size: 18px; }
+.app-shell .page-content p { font-size: 18px; }
+.app-shell .page-content span:not(.eyebrow) { font-size: 17px; }
+.app-shell .page-content small { font-size: 16px; }
+.app-shell .page-content label { font-size: 17px; }
+.app-shell .page-content button,
+.app-shell .page-content a { font-size: 17px; }
+.app-shell .page-content input,
+.app-shell .page-content select,
+.app-shell .page-content textarea { font-size: 18px; }
+.app-shell .page-content table th { font-size: 17px; }
+.app-shell .page-content table td { font-size: 18px; }
+.app-shell .page-content .card-heading h2,
+.app-shell .page-content h2 { font-size: 22px; }
+.app-shell .sidebar nav a { font-size: 16px; }
+.app-shell .topbar .header-brand strong { font-size: 20px; }
+.app-shell .topbar .user-label { font-size: 15px; }
+.app-shell .topbar .user-label small { font-size: 13px; }
+.app-modal p { font-size: 18px; }
+.app-modal small { font-size: 16px; }
+.app-modal label { font-size: 17px; }
+.app-modal input,
+.app-modal select,
+.app-modal textarea { font-size: 18px; }
+.app-modal button { font-size: 17px; }
+.request-portal p { font-size: 18px; }
+.request-portal small { font-size: 16px; }
+.request-portal label { font-size: 17px; }
+.request-portal input,
+.request-portal select,
+.request-portal textarea { font-size: 18px; }
+.request-portal button { font-size: 17px; }
+/* Novo padrão visual aplicado a todas as tabelas do sistema. */
+:is(.app-shell, .app-modal, .request-portal) .table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface, var(--panel));
+  box-shadow: 0 3px 12px rgb(20 43 69 / 7%);
+  scrollbar-color: #8ca8c5 #eaf0f6;
+  scrollbar-width: thin;
+}
+:is(.app-shell, .app-modal, .request-portal) .table-wrap table {
+  width: 100%;
+  min-width: 720px;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface, var(--panel));
+  color: var(--text);
+}
+:is(.app-shell, .app-modal, .request-portal) .table-wrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 16px 15px;
+  color: #fff !important;
+  background: var(--section-heading) !important;
+  border: 0;
+  border-bottom: 2px solid var(--primary);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:is(.app-shell, .app-modal, .request-portal) .table-wrap thead th:first-child { padding-left: 18px; }
+:is(.app-shell, .app-modal, .request-portal) .table-wrap tbody td {
+  padding: 15px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+:is(.app-shell, .app-modal, .request-portal) .table-wrap tbody td:first-child { padding-left: 18px; }
+:is(.app-shell, .app-modal, .request-portal) .table-wrap tbody tr:nth-child(even) { background: var(--soft); }
+:is(.app-shell, .app-modal, .request-portal) .table-wrap tbody tr:hover { background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+:is(.app-shell, .app-modal, .request-portal) .table-wrap tbody tr:last-child td { border-bottom: 0; }
+:is(.app-shell, .app-modal, .request-portal) .table-wrap td strong { color: var(--text); font-weight: 700; }
+:is(.app-shell, .app-modal, .request-portal) .table-wrap td small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+:is(.app-shell, .app-modal, .request-portal) .table-wrap .badge { border-radius: 999px; padding: 5px 10px; font-size: 14px; font-weight: 700; }
+@media (max-width: 600px) {
+  :is(.app-shell, .app-modal, .request-portal) .table-wrap { border-radius: 9px; }
+  :is(.app-shell, .app-modal, .request-portal) .table-wrap thead th { padding: 13px 12px; font-size: 14px; }
+  :is(.app-shell, .app-modal, .request-portal) .table-wrap tbody td { padding: 13px 12px; font-size: 15px; }
+}
+/* Categorias como etiquetas visuais consistentes nas tabelas. */
+.app-shell .category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 12px;
+  color: #123f72;
+  background: #e7f0fb;
+  border: 1px solid #bfd3eb;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.app-shell .category-chip::before {
+  content: '';
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2670b9;
+}
+:root[data-theme='dark'] .app-shell .category-chip {
+  color: #dbeaff;
+  background: #223b57;
+  border-color: #426384;
+}
+:root[data-theme='dark'] .app-shell .category-chip::before { background: #83b9f2; }
+.app-shell .category-chip::before { display: none; }
+.app-shell .category-chip {
+  gap: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+.app-shell .categories-table { min-width: 900px; }
+.app-shell .categories-table th[data-column='name'],
+.app-shell .categories-table td[data-column='name'] {
+  width: 62%;
+  min-width: 360px;
+}
+.app-shell .categories-table td[data-column='name'] { padding-block: 12px; }
+.app-shell .categories-table .category-chip {
+  max-width: 100%;
+  padding: 7px 14px;
+  line-height: 1.35;
+  text-align: left;
+}
+@media (max-width: 600px) {
+  .app-shell .categories-table { min-width: 760px; }
+  .app-shell .categories-table th[data-column='name'],
+  .app-shell .categories-table td[data-column='name'] { min-width: 300px; }
+}
+.app-shell .category-chip { border: 0; }
+:root[data-theme='dark'] .app-shell .category-chip { border: 0; }
+.app-shell .category-chip {
+  padding: 0;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+:root[data-theme='dark'] .app-shell .category-chip {
+  color: var(--text);
+  background: transparent;
+  border: 0;
+}
+/* Leitura reforçada em todos os formulários e fichas de edição/consulta. */
+.app-modal .dialog-heading h2 { font-size: 23px; font-weight: 700; }
+.app-modal .dialog-body { padding: 28px; }
+.app-modal .form-grid { gap: 20px 24px; }
+.app-modal .form-grid > label,
+.app-modal label { color: #233d58; font-size: 17px; font-weight: 650; line-height: 1.45; }
+.app-modal input:not([type='checkbox']),
+.app-modal select,
+.app-modal textarea {
+  min-height: 52px;
+  padding: 13px 15px;
+  color: #172b3f;
+  font-size: 18px;
+}
+.app-modal textarea { min-height: 120px; }
+.app-modal .detail-grid { gap: 16px; }
+.app-modal .detail-grid > div { padding: 17px 18px; }
+.app-modal .detail-grid dt { margin-bottom: 7px; color: #415a73; font-size: 16px; font-weight: 600; }
+.app-modal .detail-grid dd { color: #172b3f; font-size: 18px; font-weight: 500; line-height: 1.55; }
+.app-modal .hint { color: #415a73; font-size: 15px; line-height: 1.5; }
+.app-modal .form-actions button { min-height: 50px; font-size: 17px; }
+.app-modal :is(input, select, textarea, button):focus-visible { outline-width: 3px; outline-offset: 3px; }
+:root[data-theme='dark'] .app-modal .form-grid > label,
+:root[data-theme='dark'] .app-modal label,
+:root[data-theme='dark'] .app-modal .detail-grid dt,
+:root[data-theme='dark'] .app-modal .detail-grid dd { color: var(--text); }
+@media (max-width: 600px) {
+  .app-modal .dialog-body { padding: 20px; }
+  .app-modal .detail-grid { grid-template-columns: 1fr; }
+  .app-modal .detail-grid dt { font-size: 15px; }
+  .app-modal .detail-grid dd { font-size: 17px; }
+}

@@ -4,38 +4,80 @@ import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 import { db } from '../repositories/db.js';
 import { AppError } from '../utils/stock.js';
-import { passwordSchema, userSchema } from '../schemas/index.js';
+import { passwordSchema, userSchema, profileSchema } from '../schemas/index.js';
+import { publicUser } from '../utils/session.js';
 export const administration = Router();
+administration.put('/auth/profile', async (req, res) => {
+  const data = profileSchema.strict().parse(req.body);
+  const result = await db.$transaction(async (tx) => {
+    if (data.departmentId) {
+      const department = await tx.department.findUnique({ where: { id: data.departmentId } });
+      if (!department?.active) throw new AppError(400, 'Setor não disponível.');
+    }
+    const result = await tx.user.update({
+      where: { id: req.session.id },
+      data,
+      include: { role: true },
+    });
+    await tx.auditLog.create({
+      data: {
+        userId: req.session.id,
+        operation: 'ALTERAÇÃO PERFIL',
+        recordId: req.session.id,
+        ip: req.ip,
+      },
+    });
+    return result;
+  });
+  res.json(publicUser(result));
+});
 administration.post('/auth/logout', async (req, res) => {
+  const cookieName = req.session.area === 'portal' ? 'nucleo-portal' : 'nucleo-management';
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${cookieName}=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0${secure}`);
+  if (req.session.area === 'portal' && req.session.portalSessionId) {
+    await db.portalSession.updateMany({
+      where: { id: req.session.portalSessionId, userId: req.session.id },
+      data: { revokedAt: new Date() },
+    });
+    res.status(204).end();
+    return;
+  }
   await db.user.update({
     where: { id: req.session.id },
     data: { sessionVersion: { increment: 1 } },
   });
   res.status(204).end();
 });
-administration.post('/auth/change-password', rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  keyGenerator: (req) => req.session.id,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  message: { message: 'Muitas tentativas de alteração de senha. Aguarde 15 minutos.' },
-}), async (req, res) => {
-  const d = z.object({ currentPassword: z.string().min(1).max(200), password: passwordSchema }).parse(req.body);
-  const u = await db.user.findUniqueOrThrow({ where: { id: req.session.id } });
-  if (!(await bcrypt.compare(d.currentPassword, u.passwordHash)))
-    throw new AppError(400, 'Senha atual incorreta.');
-  await db.$transaction(async (tx) => {
-    await tx.user.update({
-      where: { id: u.id },
-      data: { passwordHash: await bcrypt.hash(d.password, 12), sessionVersion: { increment: 1 } },
+administration.post(
+  '/auth/change-password',
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    keyGenerator: (req) => req.session.id,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { message: 'Muitas tentativas de alteração de senha. Aguarde 15 minutos.' },
+  }),
+  async (req, res) => {
+    const d = z
+      .object({ currentPassword: z.string().min(1).max(200), password: passwordSchema })
+      .parse(req.body);
+    const u = await db.user.findUniqueOrThrow({ where: { id: req.session.id } });
+    if (!(await bcrypt.compare(d.currentPassword, u.passwordHash)))
+      throw new AppError(400, 'Senha atual incorreta.');
+    await db.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: u.id },
+        data: { passwordHash: await bcrypt.hash(d.password, 12), sessionVersion: { increment: 1 } },
+      });
+      await tx.auditLog.create({
+        data: { userId: u.id, operation: 'ALTERAÇÃO SENHA', recordId: u.id, ip: req.ip },
+      });
     });
-    await tx.auditLog.create({
-      data: { userId: u.id, operation: 'ALTERAÇÃO SENHA', recordId: u.id, ip: req.ip },
-    });
-  });
-  res.json({ message: 'Senha atualizada. Entre novamente.' });
-});
+    res.json({ message: 'Senha atualizada. Entre novamente.' });
+  },
+);
 administration.put('/users/:id', async (req, res) => {
   if (req.session.role !== 'ADMIN')
     throw new AppError(403, 'Apenas administradores podem alterar usuários.');
@@ -55,6 +97,11 @@ administration.put('/users/:id', async (req, res) => {
         name: d.name,
         email: d.email,
         registration: d.registration,
+        phone: d.phone,
+        position: d.position,
+        photo: d.photo,
+        notes: d.notes,
+        departmentId: d.departmentId,
         active: d.active,
         roleId: role.id,
         sessionVersion: { increment: 1 },
@@ -72,14 +119,7 @@ administration.put('/users/:id', async (req, res) => {
     });
     return u;
   });
-  res.json({
-    id: u.id,
-    name: u.name,
-    email: u.email,
-    registration: u.registration,
-    active: u.active,
-    role: u.role.name,
-  });
+  res.json(publicUser(u));
 });
 administration.delete('/users/:id', async (req, res) => {
   if (req.session.role !== 'ADMIN')

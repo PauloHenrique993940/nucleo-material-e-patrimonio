@@ -1,4 +1,4 @@
-# Publicação na Vercel com Neon
+﻿# Publicação na Vercel com Neon
 
 A interface React e a API Express ficam em um único projeto Vercel. O Neon fornece PostgreSQL; ele não executa a API. A função `api/index.js` exporta a aplicação compilada sem abrir uma porta. `/api/*` segue para Express e as demais rotas entregam a SPA. O Prisma é gerado em cada build e sua instância é reutilizada pela função.
 
@@ -68,6 +68,6 @@ npx.cmd vercel --prod
 
 Verifique `/api/health` (consulta real ao banco), `/api/openapi.json`, login, atualização direta de uma rota da interface, cadastro e movimentação de um material de validação, relatórios e recuperação de senha. A validação local do build não substitui esses testes no ambiente publicado.
 
-Os limitadores atuais de login e recuperação usam memória por instância. Na Vercel, não representam um limite global; configure regras de rate limiting no WAF da Vercel para essas rotas se precisar de proteção global. Backups no Neon devem usar a conexão direta e uma rotina externa; o script de backup local depende do Docker.
+Os limites de login e API usam contadores no PostgreSQL e sao compartilhados entre instancias. O limite de recuperacao de senha e alteracao de senha continua em memoria por instancia.
 
 Referências: [Vite na Vercel](https://vercel.com/docs/frameworks/frontend/vite), [runtime Node.js](https://vercel.com/docs/functions/runtimes/node-js), [Prisma 6 e Neon](https://docs.prisma.io/docs/orm/v6/overview/databases/neon).

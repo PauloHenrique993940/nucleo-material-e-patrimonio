@@ -1,3 +1,4 @@
+import { categoryLabel } from '../utils/format';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -53,6 +54,7 @@ function StockCenterContent({
   const [tab, setTab] = useState<Tab>('inventory');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
+  const [location, setLocation] = useState('');
   const [scope, setScope] = useState('all');
   const [page, setPage] = useState(1);
   const [exporting, setExporting] = useState(false);
@@ -73,10 +75,30 @@ function StockCenterContent({
   }, [counts, storageKey]);
   const materials = query.data || [];
   const active = materials.filter((row) => row.active !== false);
+  const locationOptions = [
+    ...new Map(
+      active.map((row) => {
+        const parts = [String(row.location || '').trim(), String(row.shelf || '').trim()];
+        return [
+          JSON.stringify(parts),
+          {
+            value: JSON.stringify(parts),
+            label: parts.filter(Boolean).join(' · ') || 'Local não informado',
+          },
+        ] as const;
+      }),
+    ).values(),
+  ].sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
+  const locationFiltered = active.filter(
+    (row) =>
+      !location ||
+      JSON.stringify([String(row.location || '').trim(), String(row.shelf || '').trim()]) ===
+        location,
+  );
   const categories = [
     ...new Set(materials.map((row) => String(row.category?.name || 'Sem categoria'))),
   ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const visible = active.filter((row) => {
+  const visible = locationFiltered.filter((row) => {
     const info = expiryInfo(row.expiryDate);
     const count = countDifference(counts[row.id], row.quantity);
     return (
@@ -103,8 +125,8 @@ function StockCenterContent({
   const divergences = countRows.filter(
     (row) => countDifference(counts[row.id], row.quantity)?.difference !== 0,
   );
-  const purchaseRows = active.filter((row) => planFor(row).quantity > 0);
-  const expiryRows = active.filter((row) =>
+  const purchaseRows = locationFiltered.filter((row) => planFor(row).quantity > 0);
+  const expiryRows = locationFiltered.filter((row) =>
     ['expired', 'soon'].includes(expiryInfo(row.expiryDate).state),
   );
   const updateCount = (row: Row, input: string) => {
@@ -136,7 +158,7 @@ function StockCenterContent({
       const base = {
         Código: String(row.code),
         Material: row.name,
-        Categoria: row.category?.name || '',
+        Categoria: categoryLabel(row.category?.name) || '',
         Unidade: row.unit,
         Localização: [row.location, row.shelf].filter(Boolean).join(' · '),
       };
@@ -179,7 +201,7 @@ function StockCenterContent({
     try {
       const sheets = all
         ? [
-            { report: exportRows(active, 'inventory'), label: tabs.inventory },
+            { report: exportRows(locationFiltered, 'inventory'), label: tabs.inventory },
             { report: exportRows(purchaseRows, 'purchase'), label: tabs.purchase },
             { report: exportRows(expiryRows, 'expiry'), label: tabs.expiry },
           ]
@@ -253,6 +275,23 @@ function StockCenterContent({
             />
           </label>
           <label>
+            Localização
+            <select
+              value={location}
+              onChange={(e) => {
+                setLocation(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Todas</option>
+              {locationOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
             Categoria
             <select
               value={category}
@@ -263,7 +302,9 @@ function StockCenterContent({
             >
               <option value="">Todas</option>
               {categories.map((name) => (
-                <option key={name}>{name}</option>
+                <option key={name} value={name}>
+                  {categoryLabel(name)}
+                </option>
               ))}
             </select>
           </label>
@@ -407,7 +448,7 @@ function StockCenterContent({
                               'Local não informado'}
                           </small>
                         </td>
-                        <td>{row.category?.name}</td>
+                        <td>{categoryLabel(row.category?.name)}</td>
                         <td>
                           {row.quantity} {row.unit}
                         </td>

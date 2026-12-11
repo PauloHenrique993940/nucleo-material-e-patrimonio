@@ -14,7 +14,8 @@ export function Stock({ type }: { type: 'IN' | 'OUT' }) {
   const { toast } = useApp();
   const cache = useQueryClient();
   const [params] = useSearchParams();
-  const [pending, setPending] = useState<any>(null),
+  type PendingMovement = { materialId: string; quantity: number; departmentId?: string; unitPrice: number; date?: string };
+  const [pending, setPending] = useState<PendingMovement | null>(null),
     [busy, setBusy] = useState(false),
     [barcode, setBarcode] = useState(''),
     [selected, setSelected] = useState(''),

@@ -8,10 +8,30 @@ export const passwordSchema = z
   .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, {
     message: 'A senha deve ter até 72 bytes em UTF-8.',
   });
-export const userSchema = z.object({
+export const photoSchema = z
+  .string()
+  .max(60000, 'A foto deve ter até 45 KB após processamento.')
+  .refine(
+    (value) =>
+      value === '' ||
+      (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value) &&
+        Buffer.from(value.split(',')[1], 'base64')
+          .subarray(0, 3)
+          .equals(Buffer.from([255, 216, 255]))),
+    'Foto inválida. Envie uma imagem pelo formulário.',
+  )
+  .default('');
+export const profileSchema = z.object({
   name: z.string().trim().min(2).max(200),
   email: z.string().trim().email().toLowerCase(),
   registration: z.string().trim().min(1).max(60),
+  phone: z.string().trim().max(60).default(''),
+  position: z.string().trim().max(200).default(''),
+  photo: photoSchema,
+  notes: text,
+  departmentId: id.nullable().default(null),
+});
+export const userSchema = profileSchema.extend({
   password: passwordSchema,
   role: z.enum(['ADMIN', 'MANAGER', 'OPERATOR', 'VIEWER']),
   active: z.boolean().default(true),
@@ -110,6 +130,9 @@ export const assetSchema = z.object({
   location: text,
   departmentId: id,
   responsible: z.string().trim().min(2),
+  responsibleRegistration: z.string().trim().max(60).default(''),
+  responsiblePhone: z.string().trim().max(60).default(''),
+  responsiblePhoto: photoSchema,
   status: z
     .enum(['IN_USE', 'AVAILABLE', 'MAINTENANCE', 'TRANSFERRED', 'DISPOSED'])
     .default('IN_USE'),

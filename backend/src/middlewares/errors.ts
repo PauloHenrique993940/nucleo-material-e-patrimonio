@@ -19,6 +19,11 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
     const known = errors[error.code];
     if (known) return res.status(known[0]).json({ message: known[1] });
   }
-  console.error(error);
+  console.error(JSON.stringify({
+    level: 'error',
+    event: 'unhandled_api_error',
+    requestId: res.locals.requestId,
+    error: error instanceof Error ? { name: error.name, message: error.message, stack: error.stack } : String(error),
+  }));
   return res.status(500).json({ message: 'Não foi possível concluir a operação.' });
 };

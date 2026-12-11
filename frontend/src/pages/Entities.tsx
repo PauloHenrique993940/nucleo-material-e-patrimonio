@@ -1,9 +1,13 @@
+import { SearchSelect } from '../components/SearchSelect';
+import { categoryLabel } from '../utils/format';
 import { useEffect, useState, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Plus,
+  Copy,
   Search,
+  X,
   Pencil,
   History,
   ArrowLeftRight,
@@ -65,7 +69,7 @@ export function Entities({ kind }: { kind: string }) {
     [category, setCategory] = useState(''),
     [stock, setStock] = useState(''),
     [expiry, setExpiry] = useState(''),
-    [sort, setSort] = useState('name'),
+    [sort, setSort] = useState(kind === 'assets' ? 'number' : 'name'),
     [desc, setDesc] = useState(false),
     [page, setPage] = useState(1),
     [editor, setEditor] = useState<Row | undefined | null>(null),
@@ -80,10 +84,11 @@ export function Entities({ kind }: { kind: string }) {
     [removeConfirmation, setRemoveConfirmation] = useState(''),
     [removing, setRemoving] = useState(false);
   const writable = !!user && config.writers.includes(user.role);
-  const serverPaging = kind === 'materials';
+  const serverPaging = ['materials', 'assets', 'categories', 'suppliers', 'departments', 'users'].includes(kind);
+  const pageSize = kind === 'materials' ? 25 : 15;
   const materialParams = new URLSearchParams({
     page: String(page),
-    pageSize: '15',
+    pageSize: String(pageSize),
     q,
     sort,
     order: desc ? 'desc' : 'asc',
@@ -94,10 +99,14 @@ export function Entities({ kind }: { kind: string }) {
   });
   const query = useQuery<{ rows: Row[]; total: number }>({
     queryKey: serverPaging ? [kind, materialParams.toString()] : [kind],
-    queryFn: async () =>
-      serverPaging
-        ? api('/materials?' + materialParams)
-        : api<Row[]>('/' + kind).then((rows) => ({ rows, total: rows.length })),
+    queryFn: async () => {
+      if (!serverPaging) {
+        const rows = await api<Row[]>('/' + kind);
+        return { rows, total: rows.length };
+      }
+      const data = await api<{ rows: Row[]; total: number }>(`/${kind}?${materialParams}`);
+      return data;
+    },
   });
   const lookups = useQuery<Record<string, Row[]>>({
     queryKey: ['entity-lookups'],
@@ -119,7 +128,14 @@ export function Entities({ kind }: { kind: string }) {
   useEffect(() => {
     setPage(1);
   }, [q, active, category, stock, expiry, kind, sort, desc]);
-  const value = (r: Row, key: string): any => key.split('.').reduce((v, k) => v?.[k], r);
+  const value = (r: Row, key: string): unknown =>
+    key.split('.').reduce<unknown>(
+      (current, part) =>
+        current && typeof current === 'object'
+          ? (current as Record<string, unknown>)[part]
+          : undefined,
+      r,
+    );
   const filtered = serverPaging
     ? query.data?.rows || []
     : (query.data?.rows || [])
@@ -135,14 +151,15 @@ export function Entities({ kind }: { kind: string }) {
           const av = value(a, sort),
             bv = value(b, sort);
           return (
-            (typeof av === 'number'
+            (typeof av === 'number' && typeof bv === 'number'
               ? av - bv
-              : String(av || '').localeCompare(String(bv || ''), 'pt-BR')) * (desc ? -1 : 1)
+              : String(av ?? '').localeCompare(String(bv ?? ''), 'pt-BR', { numeric: true })) *
+            (desc ? -1 : 1)
           );
         });
   const total = serverPaging ? query.data?.total || 0 : filtered.length;
-  const totalPages = Math.max(1, Math.ceil(total / 15));
-  const rows = serverPaging ? filtered : filtered.slice((page - 1) * 15, page * 15);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const rows = serverPaging ? filtered : filtered.slice((page - 1) * pageSize, page * pageSize);
   useEffect(() => {
     if (query.data && page > totalPages) setPage(totalPages);
   }, [query.data, page, totalPages]);
@@ -154,7 +171,8 @@ export function Entities({ kind }: { kind: string }) {
       cache.invalidateQueries({ queryKey: ['dashboard'] }),
     ]);
   };
-  const save = async (data: any) => {
+  const save = async (data: Record<string, unknown>) => {
+    if (kind === 'users' && !data.departmentId) data.departmentId = null;
     if (kind === 'materials' && !data.supplierId) data.supplierId = null;
     try {
       await api(`/${kind}${editor?.id ? '/' + editor.id : ''}`, editor?.id ? 'PUT' : 'POST', data);
@@ -166,6 +184,38 @@ export function Entities({ kind }: { kind: string }) {
     }
   };
   const render = (r: Row, key: string) => {
+    if (key === 'code' && kind === 'materials')
+      return (
+        <div className="material-code-cell">
+          <span>{r.code || '—'}</span>
+          <button
+            type="button"
+            className="copy-code-button"
+            title="Copiar código"
+            aria-label={`Copiar código ${r.code || ''}`}
+            disabled={!r.code}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(String(r.code));
+                toast('Código copiado.');
+              } catch {
+                toast('Não foi possível copiar o código. Tente novamente.', true);
+              }
+            }}
+          >
+            <Copy size={14} aria-hidden="true" />
+          </button>
+        </div>
+      );
+    if (key === 'departmentId')
+      return lookups.data?.departments.find((item) => item.id === r.departmentId)?.name || '—';
+    if (key === 'name' && kind === 'users')
+      return (
+        <span className="user-name-with-photo">
+          {r.photo && <img className="profile-photo-mini" src={r.photo} alt="" />}
+          {r.name}
+        </span>
+      );
     if (key === 'stockStatus') {
       const s = status(r.quantity, r.minimum);
       return (
@@ -196,6 +246,8 @@ export function Entities({ kind }: { kind: string }) {
         </span>
       );
     if (['unitPrice', 'value'].includes(key)) return currency(r[key]);
+    if (key === 'category.name' || (kind === 'categories' && key === 'name'))
+      return <span className="category-chip">{categoryLabel(value(r, key))}</span>;
     if (key === 'status') return assetStatuses[r.status] || r.status;
     if (key === 'role') return roles[r.role];
     return String(value(r, key) ?? '—');
@@ -227,16 +279,40 @@ export function Entities({ kind }: { kind: string }) {
           </button>
         )}
       </div>
+      {kind === 'users' && (
+        <p className="hint">
+          Para o portal de pedidos, cadastre uma conta própria da coordenação, com e-mail ou
+          matrícula e senha exclusivos, perfil Coordenação — pedidos (Consulta) e setor
+          correspondente. Contas de gestão não entram no portal de pedidos.
+        </p>
+      )}
       <section className="card">
         <div className="filters">
           <div className="search-input">
-            <Search size={17} />
+            <Search size={18} aria-hidden="true" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Pesquisar…"
+              placeholder={kind === 'materials' ? 'Buscar por nome ou código…' : 'Pesquisar…'}
               aria-label={`Pesquisar ${config.title}`}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setQ('');
+              }}
             />
+            {q && (
+              <button
+                type="button"
+                className="search-input-clear"
+                aria-label="Limpar pesquisa"
+                title="Limpar pesquisa"
+                onClick={(e) => {
+                  setQ('');
+                  (e.currentTarget.previousElementSibling as HTMLInputElement)?.focus();
+                }}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
           </div>
           {kind !== 'assets' && (
             <select
@@ -250,18 +326,18 @@ export function Entities({ kind }: { kind: string }) {
             </select>
           )}
           {['materials', 'assets'].includes(kind) && (
-            <select
-              aria-label="Categoria"
+            <SearchSelect
+              label="Categoria"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              <option value="">Todas as categorias</option>
-              {lookups.data?.categories.map((c) => (
-                <option value={c.id} key={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              onChange={setCategory}
+              options={[
+                { value: '', label: 'Todas as categorias' },
+                ...(lookups.data?.categories || []).map((c) => ({
+                  value: c.id,
+                  label: categoryLabel(c.name),
+                })),
+              ]}
+            />
           )}
           {kind === 'materials' && (
             <select
@@ -301,11 +377,11 @@ export function Entities({ kind }: { kind: string }) {
         ) : (
           <>
             <div className="table-wrap">
-              <table className="entity-table">
+              <table className={`entity-table${kind === 'materials' ? ' materials-table' : ''}${kind === 'categories' ? ' categories-table' : ''}`}>
                 <thead>
                   <tr>
                     {config.columns.map((c) => (
-                      <th key={c.key}>
+                      <th key={c.key} data-column={c.key}>
                         <button
                           className="sort-button"
                           onClick={() => {
@@ -325,13 +401,23 @@ export function Entities({ kind }: { kind: string }) {
                   {rows.map((r) => (
                     <tr key={r.id}>
                       {config.columns.map((c) => (
-                        <td key={c.key}>{render(r, c.key)}</td>
+                        <td
+                          key={c.key}
+                          data-column={c.key}
+                          className={
+                            kind === 'materials' && c.key === 'name'
+                              ? 'material-name-cell'
+                              : undefined
+                          }
+                        >
+                          {render(r, c.key)}
+                        </td>
                       ))}
                       <td>
                         <div className="row-actions">
                           <button
                             className="action-details"
-                            aria-label={`Consultar ${r.name}`}
+                            aria-label={`Consultar ${kind === 'categories' ? categoryLabel(r.name) : r.name}`}
                             title="Consultar detalhes"
                             onClick={() => setDetail(r)}
                           >
@@ -340,7 +426,7 @@ export function Entities({ kind }: { kind: string }) {
                           {writable && (
                             <button
                               className="action-edit"
-                              aria-label={`Editar ${r.name}`}
+                              aria-label={`Editar ${kind === 'categories' ? categoryLabel(r.name) : r.name}`}
                               title="Editar cadastro"
                               onClick={() => setEditor(r)}
                             >
@@ -383,7 +469,7 @@ export function Entities({ kind }: { kind: string }) {
                               <button
                                 className="action-delete"
                                 title="Excluir cadastro"
-                                aria-label={`Excluir ${r.name}`}
+                                aria-label={`Excluir ${kind === 'categories' ? categoryLabel(r.name) : r.name}`}
                                 onClick={() => {
                                   setReplacementId('');
                                   setRemoveMode('preserve');
@@ -460,7 +546,10 @@ export function Entities({ kind }: { kind: string }) {
         </Modal>
       )}
       {detail && (
-        <Modal title={detail.name || 'Detalhes'} onClose={() => setDetail(null)}>
+        <Modal
+          title={(kind === 'categories' ? categoryLabel(detail.name) : detail.name) || 'Detalhes'}
+          onClose={() => setDetail(null)}
+        >
           <dl className="detail-grid">
             {config.fields
               .filter((f) => f.key !== 'password')
@@ -468,17 +557,35 @@ export function Entities({ kind }: { kind: string }) {
                 <div key={f.key}>
                   <dt>{f.label}</dt>
                   <dd>
-                    {f.source
-                      ? lookups.data?.[f.source]?.find((r) => r.id === detail[f.key])?.name || '—'
-                      : f.key === 'expiryDate'
-                        ? render(detail, 'expiryDate')
-                        : f.type === 'date'
-                          ? date(detail[f.key])
-                          : typeof detail[f.key] === 'boolean'
-                            ? detail[f.key]
-                              ? 'Sim'
-                              : 'Não'
-                            : String(detail[f.key] ?? '—')}
+                    {f.type === 'photo' ? (
+                      detail[f.key] ? (
+                        <img className="profile-photo-preview" src={detail[f.key]} alt={f.label} />
+                      ) : (
+                        'Sem foto'
+                      )
+                    ) : f.source ? (
+                      f.source === 'categories' ? (
+                        categoryLabel(
+                          lookups.data?.categories.find((r) => r.id === detail[f.key])?.name,
+                        )
+                      ) : (
+                        lookups.data?.[f.source]?.find((r) => r.id === detail[f.key])?.name || '—'
+                      )
+                    ) : f.key === 'expiryDate' ? (
+                      render(detail, 'expiryDate')
+                    ) : f.type === 'date' ? (
+                      date(detail[f.key])
+                    ) : typeof detail[f.key] === 'boolean' ? (
+                      detail[f.key] ? (
+                        'Sim'
+                      ) : (
+                        'Não'
+                      )
+                    ) : kind === 'categories' && f.key === 'name' ? (
+                      categoryLabel(detail[f.key])
+                    ) : (
+                      String(detail[f.key] ?? '—')
+                    )}
                   </dd>
                 </div>
               ))}
@@ -527,6 +634,8 @@ export function Entities({ kind }: { kind: string }) {
                 required: true,
               },
               { key: 'responsible', label: 'Novo responsável', required: true },
+              { key: 'responsibleRegistration', label: 'Matrícula do novo responsável' },
+              { key: 'responsiblePhone', label: 'Telefone do novo responsável' },
               { key: 'notes', label: 'Observações', type: 'textarea' },
             ]}
             lookups={lookups.data}
@@ -551,7 +660,7 @@ export function Entities({ kind }: { kind: string }) {
       {remove && kind === 'categories' && (
         <Modal title="Excluir categoria" onClose={() => !removing && setRemove(null)}>
           <p>
-            Excluir a categoria <strong>{remove.name}</strong>?
+            Excluir a categoria <strong>{categoryLabel(remove.name)}</strong>?
           </p>
           <p>
             Se houver materiais ou bens vinculados, escolha para qual categoria eles devem ser
@@ -569,7 +678,7 @@ export function Entities({ kind }: { kind: string }) {
                 .filter((c) => c.id !== remove.id && c.active)
                 .map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name}
+                    {categoryLabel(c.name)}
                   </option>
                 ))}
             </select>

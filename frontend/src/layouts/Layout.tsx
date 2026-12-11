@@ -1,3 +1,4 @@
+import { RequestNotifications } from '../components/RequestNotifications';
 import { useState, useEffect, useRef } from 'react';
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -26,6 +27,9 @@ import {
   X,
   Cloud,
   ClipboardCheck,
+  ClipboardList,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { api } from '../services/api';
@@ -33,11 +37,12 @@ import { roles } from '../utils/format';
 import { useDebounce } from '../hooks/useDebounce';
 import { useStockAlerts } from '../hooks/useStockAlerts';
 const links = [
-  ['/', 'Dashboard', LayoutDashboard],
-  ['/materials', 'Materiais', Package],
-  ['/stock-center', 'Central de estoque', ClipboardCheck],
-  ['/entries', 'Entrada', ArrowDownToLine],
-  ['/exits', 'Saída', ArrowUpFromLine],
+  ['/', 'Painel operacional', LayoutDashboard],
+  ['/materials', 'Catálogo de materiais', Package],
+  ['/material-requests', 'Requisições', ClipboardList],
+  ['/stock-center', 'Inventário e reposição', ClipboardCheck],
+  ['/entries', 'Recebimento / entrada', ArrowDownToLine],
+  ['/exits', 'Baixa / saída', ArrowUpFromLine],
   ['/movements', 'Movimentações', ArrowLeftRight],
   ['/assets', 'Patrimônio', Landmark],
   ['/categories', 'Categorias', Tags],
@@ -57,7 +62,17 @@ export function Layout() {
   const sidebarRef = useRef<HTMLElement>(null);
   const wasOpen = useRef(false);
   const { user, logout, dark, toggleTheme, toast } = useApp();
+  async function signOut() {
+    try {
+      await logout();
+    } catch (error) {
+      toast((error as Error).message, true);
+    } finally {
+      window.location.replace('/login');
+    }
+  }
   const [open, setOpen] = useState(false),
+    [collapsed, setCollapsed] = useState(false),
     [q, setQ] = useState(''),
     [notifications, setNotifications] = useState(false);
   const debounced = useDebounce(q);
@@ -75,12 +90,24 @@ export function Layout() {
     wasOpen.current = open;
   }, [mobile, open]);
   const closeMenu = () => setOpen(false);
-  const search = useQuery({
+  type SearchItem = { id: string; name: string; code?: string; number?: string };
+  type SearchResults = Record<'materials' | 'assets' | 'suppliers' | 'departments', SearchItem[]>;
+  const search = useQuery<SearchResults>({
     queryKey: ['search', debounced],
     queryFn: () => api('/search?q=' + encodeURIComponent(debounced)),
     enabled: debounced.length >= 2,
   });
   const alerts = useStockAlerts();
+  const requestInbox = useQuery<{ counts: Record<string, number> }>({
+    queryKey: ['material-requests', 'inbox'],
+    queryFn: () => api('/material-requests/summary'),
+    refetchInterval: 15000,
+    retry: false,
+  });
+  const requestCount =
+    user?.role === 'ADMIN' || user?.role === 'MANAGER'
+      ? requestInbox.data?.counts.PENDING || 0
+      : (requestInbox.data?.counts.AUTHORIZED || 0) + (requestInbox.data?.counts.SHIPPED || 0);
   const allowed = links.filter(
     ([path]) =>
       !(['/users', '/audit'].includes(path) && user?.role !== 'ADMIN') &&
@@ -88,7 +115,7 @@ export function Layout() {
       !(['/entries', '/exits'].includes(path) && user?.role === 'VIEWER'),
   );
   return (
-    <div className="app-shell">
+    <div className={`app-shell${collapsed && !mobile ? ' sidebar-collapsed' : ''}`}>
       <a href="#main" className="skip-link">
         Ir para o conteúdo
       </a>
@@ -121,7 +148,18 @@ export function Layout() {
           }
         }}
       >
-        <Link className="brand" to="/">
+        <Link
+          className="brand sidebar-brand-logo"
+          to="/"
+          aria-label="Núcleo de Material e Patrimônio — início"
+        >
+          <img
+            className="sidebar-stelecom-logo"
+            src="/stelecom-logo.png"
+            alt="STELECOM"
+            width={104}
+            height={90}
+          />
           <div>
             Núcleo<small>SSP · MATERIAL E PATRIMÔNIO</small>
           </div>
@@ -139,16 +177,30 @@ export function Layout() {
             >
               <Icon size={19} />
               <span>{label}</span>
+              {path === '/material-requests' && requestCount > 0 && (
+                <span
+                  className="request-nav-count"
+                  aria-label={`${requestCount} pedidos aguardando acompanhamento`}
+                >
+                  {requestCount}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <span className="avatar">{user?.name.slice(0, 2).toUpperCase()}</span>
+          <Link to="/settings#meu-perfil" aria-label="Editar meu perfil" className="avatar">
+            {user?.photo ? (
+              <img className="user-avatar-photo" src={user.photo} alt="" />
+            ) : (
+              user?.name.slice(0, 2).toUpperCase()
+            )}
+          </Link>
           <div>
             {user?.name}
             <small>{roles[user?.role || '']}</small>
           </div>
-          <button aria-label="Sair" onClick={() => logout().catch((e) => toast(e.message, true))}>
+          <button aria-label="Sair" onClick={() => void signOut()}>
             <LogOut size={18} />
           </button>
         </div>
@@ -171,6 +223,16 @@ export function Layout() {
           >
             <Menu />
           </button>
+          {!mobile && (
+            <button
+              className="sidebar-toggle"
+              onClick={() => setCollapsed((value) => !value)}
+              aria-label={collapsed ? 'Expandir navegação' : 'Recolher navegação'}
+              title={collapsed ? 'Expandir navegação' : 'Recolher navegação'}
+            >
+              {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+            </button>
+          )}
           <Link className="header-brand" to="/" aria-label="Núcleo — início">
             <Cloud size={27} aria-hidden="true" />
             <strong>
@@ -199,7 +261,7 @@ export function Layout() {
                 ) : (
                   Object.entries(search.data || {}).map(([kind, rows]) => (
                     <div key={kind}>
-                      {(rows as any[]).map((r) => (
+                      {rows.map((r) => (
                         <Link
                           key={r.id}
                           to={`/${kind}?q=${encodeURIComponent(r.code || r.number || r.name)}`}
@@ -209,7 +271,7 @@ export function Layout() {
                           <small>
                             {r.code ||
                               r.number ||
-                              ({ suppliers: 'Fornecedor', departments: 'Setor' } as any)[kind]}
+                              (kind === 'suppliers' ? 'Fornecedor' : 'Setor')}
                           </small>
                         </Link>
                       ))}
@@ -217,7 +279,7 @@ export function Layout() {
                   ))
                 )}
                 {search.data &&
-                  Object.values(search.data).every((r) => (r as any[]).length === 0) && (
+                  Object.values(search.data).every((rows) => rows.length === 0) && (
                     <p>Nenhum resultado encontrado.</p>
                   )}
               </div>
@@ -248,6 +310,7 @@ export function Layout() {
             >
               {dark ? <Sun size={20} /> : <Moon size={20} />}
             </button>
+            <RequestNotifications />
             <div className="notifications">
               <button
                 aria-label={`Alertas de estoque: ${alerts.data?.length || 0}`}

@@ -1,0 +1,228 @@
+.app-shell.request-portal {
+  display: block;
+  min-height: 100vh;
+  background: var(--bg);
+}
+.request-portal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px max(24px, calc((100vw - 1440px) / 2));
+  background: var(--panel);
+  border-bottom: 3px solid var(--accent, var(--primary));
+}
+.request-portal-brand,
+.request-portal-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.request-portal-brand img {
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.request-portal-brand strong {
+  font-size: 19px;
+  color: var(--primary);
+}
+.request-portal-header small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.request-portal-account > span {
+  font-size: 13px;
+}
+.request-portal-content {
+  width: 100%;
+  max-width: 1488px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  min-width: 0;
+}
+.request-portal-footer {
+  text-align: center;
+  padding: 12px 24px 24px;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .request-portal-header {
+    padding: 16px;
+    gap: 16px;
+  }
+  .request-portal-account {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .request-portal-account > span {
+    flex: 1;
+  }
+  .request-portal-content {
+    padding: 24px 14px;
+  }
+}
+
+.app-shell .select-coordination {
+  max-width: 640px;
+  margin: 32px auto;
+  padding: 36px;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.select-coordination > svg {
+  color: var(--primary);
+}
+.select-coordination h1 {
+  margin: 0;
+  font-size: 26px;
+}
+.select-coordination p {
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 0;
+}
+.select-coordination form {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  text-align: left;
+}
+.select-coordination label {
+  display: grid;
+  gap: 8px;
+}
+.select-coordination button {
+  justify-content: center;
+}
+.select-coordination small {
+  color: var(--muted);
+  line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .app-shell .select-coordination {
+    padding: 24px 18px;
+    margin: 16px auto;
+  }
+}
+
+.app-shell.request-portal {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: radial-gradient(ellipse at 50% 0%, #e5f0f7, transparent 65%), var(--bg, #f3f6fa);
+}
+.app-shell .select-coordination {
+  position: relative;
+  max-width: 660px;
+  margin: 34px auto;
+  padding: 40px 46px 30px;
+  gap: 18px;
+  border-radius: 24px;
+  border-color: #d8e6ef;
+  box-shadow: 0 20px 65px #1536500d;
+  background: var(--panel);
+  overflow: visible;
+}
+.select-coordination::before {
+  content: '';
+  position: absolute;
+  height: 5px;
+  top: 0;
+  left: 36px;
+  right: 36px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(90deg, #1c5077, #3aa8ba);
+}
+.coordination-welcome-icon {
+  display: grid;
+  place-items: center;
+  height: 70px;
+  width: 70px;
+  border-radius: 22px;
+  background: linear-gradient(140deg, #e4f1f8, #edf8f8);
+  color: #1c668a;
+  margin-bottom: 2px;
+}
+.select-coordination .eyebrow {
+  color: #35748f;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+.select-coordination h1 {
+  font-size: clamp(24px, 3vw, 30px);
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+}
+.select-coordination > p {
+  max-width: 440px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.select-coordination form {
+  margin-top: 8px;
+  gap: 16px;
+}
+.app-shell .select-coordination form > .primary {
+  min-height: 50px;
+  border-radius: 11px;
+  background: linear-gradient(110deg, #1a6688, #1b4169);
+  font-size: 14px;
+  font-weight: 650;
+}
+.coordination-selection-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: #edf8f4;
+  color: #217155;
+  border: 1px solid #d0e9dd;
+  border-radius: 11px;
+}
+.coordination-selection-preview small {
+  display: block;
+  font-size: 10px;
+  color: #51816b;
+  margin-bottom: 4px;
+}
+.coordination-selection-preview strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.coordination-selection-preview svg {
+  flex-shrink: 0;
+}
+.coordination-welcome-benefits {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+}
+.coordination-welcome-benefits span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.select-coordination > small {
+  max-width: 420px;
+  font-size: 11px;
+}
+@media (max-width: 600px) {
+  .app-shell .select-coordination {
+    margin: 10px auto;
+    padding: 30px 20px 24px;
+  }
+  .coordination-welcome-benefits {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}

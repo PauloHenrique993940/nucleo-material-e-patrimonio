@@ -39,6 +39,7 @@ const requestNames: Record<string, string> = {
   '/users': 'UserInput',
   '/movements': 'MovementInput',
   '/auth/login': 'Login',
+  '/auth/portal/login': 'Login',
   '/auth/forgot-password': 'ForgotPassword',
   '/auth/reset-password': 'ResetPassword',
   '/auth/change-password': 'ChangePassword',
@@ -48,10 +49,17 @@ const requestNames: Record<string, string> = {
 };
 const requestSchema = (path: string) =>
   requestNames[path] || requestNames[path.replace('/{id}', '')];
-const publicPaths = ['/health', '/auth/login', '/auth/forgot-password', '/auth/reset-password'];
+const publicPaths = [
+  '/health',
+  '/auth/login',
+  '/auth/portal/login',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+];
 const endpoints: Record<string, string[]> = {
   '/health': ['get'],
   '/auth/login': ['post'],
+  '/auth/portal/login': ['post'],
   '/auth/me': ['get'],
   '/auth/logout': ['post'],
   '/auth/forgot-password': ['post'],

@@ -1,4 +1,4 @@
-# Arquitetura do Núcleo de Material e Patrimônio
+﻿# Arquitetura do Núcleo de Material e Patrimônio
 
 Este documento descreve a implementação existente. Os diagramas representam componentes e fluxos do projeto, sem valores demonstrativos de estoque.
 
@@ -32,7 +32,7 @@ Estoque/
 └── vercel.json         Build, função e reescrita das rotas
 ```
 
-O frontend compartilha a página `Entities` entre os cadastros, com campos definidos em `schemas/entities.ts`. O cliente HTTP inclui o token e trata sessões expiradas. TanStack Query mantém as consultas e invalida os dados após alterações. Modais e formulários reutilizam componentes comuns.
+O frontend compartilha a página `Entities` entre os cadastros, com campos definidos em `schemas/entities.ts`. O navegador envia automaticamente o cookie de sessao HttpOnly e o cliente HTTP trata sessoes expiradas. TanStack Query mantém as consultas e invalida os dados após alterações. Modais e formulários reutilizam componentes comuns.
 
 ## Desenvolvimento e produção
 
@@ -122,9 +122,9 @@ sequenceDiagram
   API->>DB: Buscar usuário e perfil
   API->>API: Verificar conta ativa e senha bcrypt
   API->>DB: Registrar auditoria de login
-  API-->>UI: JWT e dados públicos do usuário
-  UI->>UI: Guardar token no localStorage
-  UI->>API: Requisição com Bearer JWT
+  API-->>UI: Cookie HttpOnly e dados publicos do usuario
+  UI->>UI: Navegador armazena cookie HttpOnly
+  UI->>API: Requisicao com cookie HttpOnly
   API->>API: Verificar assinatura e expiração
   API->>DB: Conferir conta, perfil e sessionVersion
   alt Sessão válida e perfil autorizado
@@ -134,7 +134,7 @@ sequenceDiagram
   end
 ```
 
-O JWT expira em oito horas. Logout, alteração de senha e alterações administrativas incrementam `sessionVersion`, invalidando os tokens anteriores. A exclusão de usuário também inativa a conta, remove tokens de recuperação e preserva sua identificação nos históricos. A API impede excluir a própria conta administrativa.
+O JWT da sessao expira em oito horas e fica em cookie HttpOnly, SameSite=Strict e Secure em producao. Requisicoes que alteram dados tambem validam a origem. Logout, alteracao de senha e alteracoes administrativas revogam as sessoes anteriores.
 
 | Operação                                 | ADMIN | MANAGER | OPERATOR | VIEWER |
 | ---------------------------------------- | ----- | ------- | -------- | ------ |

@@ -1,0 +1,269 @@
+﻿/* Unified interface redesign: shared layout, typography and components. */
+:root {
+  --bg: #f2f6fb;
+  --panel: #fff;
+  --surface: #fff;
+  --text: #172b3f;
+  --muted: #52677d;
+  --border: #d5e0eb;
+  --primary: #0757ad;
+  --primary-hover: #064487;
+  --button: #0757ad;
+  --button-hover: #064487;
+  --section-heading: #123f72;
+  --soft: #eaf1f8;
+  --input: #fff;
+  --focus: #1673db;
+  --shadow: 0 8px 24px rgb(17 46 79 / 7%);
+}
+:root[data-theme='dark'] {
+  --bg: #111b2a;
+  --panel: #172638;
+  --surface: #1b2c40;
+  --text: #edf3fa;
+  --muted: #bdc9d7;
+  --border: #3a4d63;
+  --primary: #86bdff;
+  --primary-hover: #acd0ff;
+  --button: #1757a5;
+  --button-hover: #236bc2;
+  --section-heading: #1c3b5c;
+  --soft: #243b54;
+  --input: #14263a;
+  --focus: #9ac9ff;
+  --shadow: 0 8px 24px rgb(0 0 0 / 20%);
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.55; }
+.app-shell { min-height: 100vh; background: var(--bg); color: var(--text); }
+.app-shell .sidebar {
+  width: 260px;
+  padding: 22px 14px 16px;
+  background: linear-gradient(180deg, #092c52 0%, #0b365f 100%);
+  border-right: 1px solid #20486c;
+  box-shadow: 5px 0 22px rgb(9 34 60 / 8%);
+}
+.app-shell .workspace { flex: 1 1 auto; width: auto; min-width: 0; margin-left: 260px; }
+.app-shell.sidebar-collapsed .workspace { margin-left: 76px; }
+.app-shell .sidebar .brand { margin: 0 7px 27px; font-size: 24px; }
+.app-shell .sidebar .brand small { font-size: 11px; line-height: 1.45; }
+.app-shell .sidebar nav { gap: 5px; }
+.app-shell .sidebar nav a {
+  min-height: 44px;
+  padding: 11px 12px;
+  gap: 11px;
+  border-radius: 9px;
+  color: #edf5fd;
+  font-size: 15px;
+  font-weight: 550;
+  transition: background .16s ease, transform .16s ease;
+}
+.app-shell .sidebar nav a svg { width: 19px; height: 19px; color: #c2d9f0; }
+.app-shell .sidebar nav a:hover { background: #174a78; transform: translateX(2px); }
+.app-shell .sidebar nav a.active { background: #1553a0; box-shadow: inset 3px 0 #ef3b45; }
+.app-shell .sidebar nav a.active svg { color: #fff; }
+.app-shell .sidebar-bottom { padding-top: 14px; font-size: 14px; }
+.app-shell .sidebar-bottom small { font-size: 12px; }
+.app-shell .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 68px;
+  padding-inline: clamp(18px, 2.5vw, 38px);
+  gap: 18px;
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 3px solid #d61f2c;
+  box-shadow: 0 3px 14px rgb(17 46 79 / 6%);
+}
+.app-shell .topbar .header-brand { color: var(--text); gap: 10px; }
+.app-shell .topbar .header-brand > svg { width: 25px; height: 25px; color: var(--primary); }
+.app-shell .topbar .header-brand strong { font-size: 20px; font-weight: 700; }
+.app-shell .topbar .header-brand strong span { color: var(--muted); font-size: 14px; }
+.app-shell .topbar .global-search { min-height: 42px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+.app-shell .topbar .global-search input { min-height: 40px; font-size: 15px; }
+.app-shell .topbar-actions { gap: 8px; }
+.app-shell .topbar-actions > button,
+.app-shell .notifications > button { width: 42px; height: 42px; border-radius: 10px; color: var(--muted); }
+.app-shell .topbar-actions > button:hover,
+.app-shell .notifications > button:hover { background: var(--soft); color: var(--primary); }
+.app-shell .topbar .user-label { padding-left: 16px; color: var(--text); font-size: 14px; }
+.app-shell .topbar .user-label small { color: var(--muted); font-size: 12px; }
+.app-shell .page-content {
+  width: 100%;
+  max-width: none !important;
+  min-height: calc(100vh - 132px);
+  margin: 0;
+  padding: 32px clamp(22px, 3vw, 48px);
+  box-sizing: border-box;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.app-shell .page-heading { margin-bottom: 25px; padding-bottom: 18px; border-color: var(--border); }
+.app-shell .page-heading h1 { margin: 0; color: var(--text); font-size: 32px; font-weight: 700; line-height: 1.2; letter-spacing: -.45px; }
+.app-shell .page-heading p { margin: 8px 0 0; color: var(--muted); font-size: 16px; }
+.app-shell .eyebrow { margin-bottom: 7px; color: var(--primary); font-size: 13px; font-weight: 700; letter-spacing: .09em; }
+.app-shell .card,
+.app-shell .stat-card,
+.app-shell .summary-card,
+.app-shell .shortcut-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.app-shell .card { padding: 24px; background: var(--surface); }
+.app-shell .card-heading { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.app-shell .card-heading h2 { margin: 0; color: var(--text); font-size: 20px; font-weight: 700; }
+.app-shell .card-heading > span { color: var(--muted); font-size: 14px; }
+.app-shell .card-heading a { display: inline-flex; align-items: center; gap: 7px; color: var(--primary); font-size: 15px; font-weight: 700; }
+.app-shell .stat-card { padding: 22px 24px; background: var(--surface); }
+.app-shell .stat-card > span { color: var(--muted); font-size: 15px; font-weight: 600; }
+.app-shell .stat-card strong { color: var(--text); font-size: 34px; font-weight: 750; }
+.app-shell .stat-card small { color: var(--muted); font-size: 14px; }
+.app-shell .summary-card { min-height: 132px; padding: 23px; }
+.app-shell .shortcut-card { min-height: 140px; padding: 20px; }
+.app-shell .shortcut-card p { font-size: 15px; line-height: 1.45; }
+.app-shell :where(input, select, textarea) {
+  min-height: 46px;
+  border: 1px solid #9bb0c5;
+  border-radius: 9px;
+  background: var(--input);
+  color: var(--text);
+  font-size: 16px;
+}
+.app-shell :where(input, select, textarea)::placeholder { color: #52677d; opacity: 1; }
+.app-shell :where(input, select, textarea):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--focus) 32%, transparent);
+  outline-offset: 1px;
+  border-color: var(--focus);
+}
+.app-shell label { color: var(--text); font-size: 15px; font-weight: 650; }
+.app-shell button,
+.app-shell .button { min-height: 42px; border-radius: 9px; font-size: 15px; font-weight: 650; }
+.app-shell button.primary,
+.app-shell .primary { background: var(--button); border-color: var(--button); color: #fff; }
+.app-shell button.primary:hover,
+.app-shell .primary:hover { background: var(--button-hover); border-color: var(--button-hover); }
+.app-shell :where(button, a, input, select, textarea):focus-visible { outline-offset: 3px; }
+.app-shell .filters,
+.app-shell .table-toolbar { gap: 14px; }
+.app-shell .table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 3px 12px rgb(18 42 76 / 6%);
+}
+.app-shell .table-wrap table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+}
+.app-shell .table-wrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 15px 14px;
+  color: #fff;
+  background: var(--section-heading);
+  border: 0;
+  border-bottom: 2px solid var(--primary);
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.app-shell .table-wrap tbody td {
+  padding: 14px;
+  color: var(--text);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+.app-shell .table-wrap tbody tr:nth-child(even) { background: var(--soft); }
+.app-shell .table-wrap tbody tr:hover { background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+.app-shell .table-wrap tbody tr:last-child td { border-bottom: 0; }
+.app-shell .table-wrap td strong { color: var(--text); font-weight: 700; }
+.app-shell .table-wrap td small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+.app-shell .badge { border-radius: 999px; padding: 5px 10px; font-size: 14px; font-weight: 700; }
+.app-shell .row-actions { gap: 7px; }
+.app-shell .row-actions button { min-width: 40px; min-height: 40px; border-radius: 9px; }
+.app-shell .table-wrap .category-chip { padding: 0; color: var(--text); background: transparent; border: 0; border-radius: 0; font-size: 16px; }
+.app-shell .detail-grid dt { color: var(--muted); font-size: 15px; font-weight: 650; }
+.app-shell .detail-grid dd { color: var(--text); font-size: 17px; line-height: 1.55; }
+.app-modal { border-radius: 18px; border: 1px solid var(--border); background: var(--panel); }
+.app-modal .dialog-heading { padding: 22px 26px; background: var(--section-heading); }
+.app-modal .dialog-heading h2 { font-size: 22px; font-weight: 750; }
+.app-modal .dialog-body { padding: 26px; background: var(--panel); }
+.app-modal .form-grid { gap: 20px 24px; }
+.app-modal .form-grid > label,
+.app-modal label { color: var(--text); font-size: 16px; font-weight: 650; }
+.app-modal input:not([type='checkbox']),
+.app-modal select,
+.app-modal textarea { min-height: 50px; color: var(--text); font-size: 17px; }
+.app-modal .detail-grid > div,
+.app-modal .history-list article { padding: 17px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.app-modal .detail-grid dt { margin-bottom: 6px; color: var(--muted); font-size: 15px; font-weight: 650; }
+.app-modal .detail-grid dd { color: var(--text); font-size: 17px; line-height: 1.55; }
+.app-shell .app-footer { padding: 20px 32px; color: var(--muted); border-color: var(--border); }
+.app-shell :where(p, small, .hint, .empty) { line-height: 1.55; }
+.app-shell .empty { padding: 24px; color: var(--muted); font-size: 16px; text-align: center; }
+.app-shell .error-box,
+.app-shell .success-box { padding: 14px 16px; border-radius: 10px; font-size: 15px; }
+.app-shell a { text-underline-offset: 3px; }
+.app-shell a:hover { text-decoration-thickness: 2px; }
+.app-shell :where(button, a):focus-visible,
+.app-modal :where(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid #f2a900;
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .app-shell .sidebar { width: 270px; }
+  .app-shell .workspace,
+  .app-shell.sidebar-collapsed .workspace { margin-left: 0; }
+  .app-shell .page-content { padding: 26px 20px; }
+  .app-shell .topbar { padding-inline: 18px; }
+}
+@media (max-width: 600px) {
+  .app-shell .page-content { padding: 20px 14px; }
+  .app-shell .page-heading { align-items: flex-start; flex-wrap: wrap; }
+  .app-shell .page-heading h1 { font-size: 27px; }
+  .app-shell .card { padding: 18px; border-radius: 12px; }
+  .app-shell .card-heading { align-items: flex-start; flex-wrap: wrap; }
+  .app-shell .table-wrap { border-radius: 9px; }
+  .app-shell .table-wrap thead th { padding: 13px 12px; font-size: 13px; }
+  .app-shell .table-wrap tbody td { padding: 12px; font-size: 15px; }
+  .app-shell .table-wrap table { min-width: 720px; }
+  .app-shell .sidebar { width: 270px; }
+  .app-shell .topbar { height: 58px; padding-inline: 10px; }
+  .app-shell .app-footer { padding: 16px; }
+  .app-modal .dialog-body { padding: 18px; }
+  .app-modal .detail-grid { grid-template-columns: 1fr; }
+}
+.app-shell.request-portal .request-portal-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 18px clamp(20px, 3vw, 48px);
+  background: var(--surface);
+  border-bottom: 3px solid #d61f2c;
+  box-shadow: 0 3px 14px rgb(17 46 79 / 6%);
+}
+.app-shell.request-portal .request-portal-brand strong { color: var(--text); font-size: 21px; font-weight: 700; }
+.app-shell.request-portal .request-portal-brand small,
+.app-shell.request-portal .request-portal-account small { color: var(--muted); font-size: 14px; }
+.app-shell.request-portal .request-portal-account > span { color: var(--text); font-size: 15px; }
+.app-shell.request-portal .request-portal-content { width: 100%; max-width: none; padding: 34px clamp(20px, 3vw, 48px); }
+.app-shell.request-portal .request-portal-footer { color: var(--muted); font-size: 14px; }
+@media (max-width: 600px) {
+  .app-shell.request-portal .request-portal-header { padding: 15px; }
+  .app-shell.request-portal .request-portal-content { padding: 22px 14px; }
+}

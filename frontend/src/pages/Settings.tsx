@@ -1,9 +1,10 @@
 import { useApp } from '../contexts/AppContext';
 import { Appearance } from '../components/Appearance';
+import { ProfileForm } from '../components/ProfileForm';
 import { EntityForm } from '../components/EntityForm';
 import { api } from '../services/api';
 export function Settings() {
-  const { dark, toggleTheme, toast } = useApp();
+  const { toast } = useApp();
   return (
     <>
       <div className="page-heading">
@@ -13,10 +14,8 @@ export function Settings() {
           <p>Personalize sua experiência e proteja seu acesso.</p>
         </div>
       </div>
-      <section className="card">
-        <h2>Aparência</h2>
-        <p>Tema atual: {dark ? 'escuro' : 'claro'}.</p>
-        <button onClick={toggleTheme}>Alternar tema</button>
+      <ProfileForm />
+      <section className="card settings-appearance">
         <Appearance />
       </section>
       <section className="card settings-password">

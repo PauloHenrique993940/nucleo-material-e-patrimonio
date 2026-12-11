@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import { z } from 'zod';
 import { db } from '../repositories/db.js';
 import { stockStatus } from '../utils/status.js';
@@ -61,17 +61,44 @@ insights.get('/dashboard', async (_req, res) => {
     const p = parts(date);
     return p.year + '-' + p.month;
   };
-  const [materials, movements, latest, assets] = await Promise.all([
-    db.material.findMany({ where: { active: true, deletedAt: null }, include: { category: true } }),
-    db.stockMovement.findMany({
-      // Operational totals exclude reversals and movements that have been reversed.
-      where: {
-        date: { gte: start, lt: endOfToday },
-        reversalOfId: null,
-        reversal: { is: null },
-      },
-      include: { material: { select: { name: true } } },
-      orderBy: { date: 'asc' },
+  const movementWhere = {
+    date: { gte: start, lt: endOfToday },
+    reversalOfId: null,
+    reversal: { is: null },
+  } as const;
+  const [metrics, categoryGroups, alerts, monthlyMovements, topGroups, latest, assets, currentTotal, ledgerByMonth] = await Promise.all([
+    db.$queryRaw<{ materials: number; quantity: number; low: number; empty: number; value: number }[]>`
+      SELECT COUNT(*)::int AS materials, COALESCE(SUM(quantity), 0)::int AS quantity,
+        COUNT(*) FILTER (WHERE quantity > 0 AND quantity <= minimum)::int AS low,
+        COUNT(*) FILTER (WHERE quantity = 0)::int AS empty,
+        COALESCE(SUM(quantity * "unitPrice"), 0)::float8 AS value
+      FROM "Material" WHERE active = true AND "deletedAt" IS NULL
+    `,
+    db.material.groupBy({ by: ['categoryId'], where: { active: true, deletedAt: null }, _count: { _all: true } }),
+    db.material.findMany({
+      where: { active: true, deletedAt: null, quantity: { lte: 0 } },
+      select: { id: true, name: true, quantity: true, minimum: true },
+      orderBy: [{ quantity: 'asc' }, { name: 'asc' }],
+    }).then(async (empty) => {
+      const low = await db.material.findMany({
+        where: { active: true, deletedAt: null, quantity: { gt: 0 }, minimum: { gt: 0 } },
+        select: { id: true, name: true, quantity: true, minimum: true },
+        orderBy: [{ quantity: 'asc' }, { name: 'asc' }],
+      });
+      return [...empty, ...low.filter((m) => m.quantity <= m.minimum)];
+    }),
+    db.$queryRaw<{ key: string; type: 'IN' | 'OUT'; quantity: number }[]>`
+      SELECT TO_CHAR(DATE_TRUNC('month', date AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo'), 'YYYY-MM') AS key,
+        type::text AS type, SUM(quantity)::int AS quantity
+      FROM "StockMovement" WHERE date >= ${start} AND date < ${endOfToday}
+        AND "reversalOfId" IS NULL AND NOT EXISTS (
+          SELECT 1 FROM "StockMovement" reversal WHERE reversal."reversalOfId" = "StockMovement".id
+        )
+      GROUP BY 1, 2
+    `,
+    db.stockMovement.groupBy({
+      by: ['materialId'], where: movementWhere, _sum: { quantity: true },
+      orderBy: { _sum: { quantity: 'desc' } }, take: 6,
     }),
     db.stockMovement.findMany({
       take: 8,
@@ -79,6 +106,13 @@ insights.get('/dashboard', async (_req, res) => {
       include: { material: true, department: true, user: { select: { name: true } } },
     }),
     db.patrimony.count(),
+    db.material.aggregate({ _sum: { quantity: true } }),
+    db.$queryRaw<{ key: string; quantity: number }[]>`
+      SELECT TO_CHAR(DATE_TRUNC('month', "createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Sao_Paulo'), 'YYYY-MM') AS key,
+        SUM(CASE WHEN type = 'IN' THEN quantity ELSE -quantity END)::int AS quantity
+      FROM "StockMovement" WHERE "createdAt" >= ${start} AND "createdAt" <= ${now}
+      GROUP BY 1
+    `,
   ]);
   const series = Array.from({ length: 12 }, (_, i) => {
     const d = new Date(Date.UTC(startMonth.getUTCFullYear(), startMonth.getUTCMonth() + i, 1, 12));
@@ -90,55 +124,39 @@ insights.get('/dashboard', async (_req, res) => {
       estoque: 0,
     };
   });
-  const top = new Map<string, { name: string; quantity: number }>();
-  for (const m of movements) {
-    const point = series.find((x) => x.key === monthKey(m.date));
-    if (point) point[m.type === 'IN' ? 'entrada' : 'saida'] += m.quantity;
-    const item = top.get(m.materialId) || { name: m.material.name, quantity: 0 };
-    item.quantity += m.quantity;
-    top.set(m.materialId, item);
+  for (const movement of monthlyMovements) {
+    const point = series.find((entry) => entry.key === movement.key);
+    if (point) point[movement.type === 'IN' ? 'entrada' : 'saida'] = movement.quantity;
   }
-  const quantity = materials.reduce((n, m) => n + m.quantity, 0);
-  // Replay the ledger by creation time, including inactive materials; operational dates may be backdated.
-  const ledger = await db.stockMovement.findMany({
-    where: { createdAt: { gte: start, lte: now } },
-    select: { createdAt: true, type: true, quantity: true },
-  });
-  const currentTotal = await db.material.aggregate({ _sum: { quantity: true } });
-  let balance =
-    (currentTotal._sum.quantity || 0) -
-    ledger.reduce((n, m) => n + (m.type === 'IN' ? m.quantity : -m.quantity), 0);
+  const currentMonthKey = today.year + '-' + today.month;
+  const entryQuantity = monthlyMovements.find((m) => m.key === currentMonthKey && m.type === 'IN')?.quantity || 0;
+  const exitQuantity = monthlyMovements.find((m) => m.key === currentMonthKey && m.type === 'OUT')?.quantity || 0;
+  const topMaterials = topGroups.length
+    ? await db.material.findMany({ where: { id: { in: topGroups.map((m) => m.materialId) } }, select: { id: true, name: true } })
+    : [];
+  const topNames = new Map(topMaterials.map((m) => [m.id, m.name]));
+  const ledger = new Map(ledgerByMonth.map((m) => [m.key, m.quantity]));
+  let balance = (currentTotal._sum.quantity || 0) - [...ledger.values()].reduce((sum, value) => sum + value, 0);
   for (const point of series) {
-    for (const m of ledger)
-      if (point.key === monthKey(m.createdAt))
-        balance += m.type === 'IN' ? m.quantity : -m.quantity;
+    balance += ledger.get(point.key) || 0;
     point.estoque = balance;
   }
-  const categories = new Map<string, number>();
-  for (const m of materials)
-    categories.set(m.category.name, (categories.get(m.category.name) || 0) + 1);
+  const categoryRows = categoryGroups.length
+    ? await db.category.findMany({ where: { id: { in: categoryGroups.map((c) => c.categoryId) } }, select: { id: true, name: true } })
+    : [];
+  const categoryNames = new Map(categoryRows.map((c) => [c.id, c.name]));
   res.json({
     cards: {
-      materials: materials.length,
-      quantity,
-      low: materials.filter((m) => m.quantity > 0 && m.quantity <= m.minimum).length,
-      empty: materials.filter((m) => m.quantity === 0).length,
-      entries: movements
-        .filter((m) => m.type === 'IN' && m.date >= month)
-        .reduce((n, m) => n + m.quantity, 0),
-      exits: movements
-        .filter((m) => m.type === 'OUT' && m.date >= month)
-        .reduce((n, m) => n + m.quantity, 0),
-      value: materials.reduce((n, m) => n + m.quantity * Number(m.unitPrice), 0),
+      ...metrics[0],
+      entries: entryQuantity,
+      exits: exitQuantity,
       assets,
     },
     series,
-    top: [...top.values()].sort((a, b) => b.quantity - a.quantity).slice(0, 6),
-    categories: [...categories].map(([name, value]) => ({ name, value })),
+    top: topGroups.map((row) => ({ name: topNames.get(row.materialId) || '', quantity: row._sum.quantity || 0 })),
+    categories: categoryGroups.map((row) => ({ name: categoryNames.get(row.categoryId) || '', value: row._count._all })),
     latest,
-    alerts: materials
-      .filter((m) => m.quantity <= m.minimum)
-      .map((m) => ({
+    alerts: alerts.map((m) => ({
         id: m.id,
         name: m.name,
         quantity: m.quantity,
@@ -168,6 +186,23 @@ insights.get('/reports/:kind', async (req, res) => {
   const to = req.query.to ? new Date(z.string().datetime().parse(req.query.to)) : undefined;
   if (from && to && from > to) throw new AppError(400, 'Período inválido.');
   const date = { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) };
+  const reportLimit = 10_000;
+  const countRows = ['stock', 'low', 'empty'].includes(kind)
+    ? await db.$queryRaw<{ count: number }[]>`SELECT COUNT(*)::int AS count FROM "Material" WHERE "deletedAt" IS NULL AND (${kind} = 'stock' OR (${kind} = 'low' AND quantity <= minimum) OR (${kind} = 'empty' AND quantity = 0))`
+    : kind === 'transfers'
+      ? await db.patrimonyTransfer.count({ where: { date } }).then((count) => [{ count }])
+      : await db.stockMovement.count({
+          where: {
+            date,
+            ...(kind === 'entries' ? { type: 'IN' as const } : kind === 'exits' ? { type: 'OUT' as const } : {}),
+            ...(req.query.departmentId ? { departmentId: z.string().uuid().parse(req.query.departmentId) } : {}),
+            ...(['department', 'period', 'used'].includes(kind)
+              ? { OR: [{ type: 'OUT' as const, reversalOfId: null }, { type: 'IN' as const, reversalOf: { type: 'OUT' as const } }] }
+              : {}),
+          },
+        }).then((count) => [{ count }]);
+  if (countRows[0].count > reportLimit)
+    throw new AppError(413, "Relatorio acima de 10.000 registros. Informe um periodo menor e tente novamente.");
   let rows: Record<string, unknown>[];
   if (['stock', 'low', 'empty'].includes(kind)) {
     const materials = await db.material.findMany({

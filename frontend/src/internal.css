@@ -360,6 +360,10 @@
 .app-shell tbody tr:hover {
   background: var(--soft);
 }
+.app-shell .entity-table th,
+.app-shell .entity-table .sort-button {
+  font-weight: 700;
+}
 .app-shell .sort-button {
   color: var(--primary);
 }
@@ -625,4 +629,170 @@
   .app-footer-copy {
     flex-direction: column;
   }
+}
+/* Materials: readable descriptions and consistent column alignment. */
+.app-shell .materials-table {
+  min-width: 1320px;
+  font-size: 13px;
+}
+.app-shell .materials-table th {
+  padding: 15px 12px;
+  border-bottom: 2px solid var(--border);
+}
+.app-shell .materials-table td {
+  padding-left: 12px;
+  padding-right: 12px;
+  vertical-align: middle;
+  line-height: 1.5;
+}
+.app-shell .materials-table .sort-button {
+  gap: 7px;
+  min-height: 24px;
+}
+.app-shell .materials-table .sort-button svg {
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+.app-shell .materials-table [data-column='code'] {
+  width: 155px;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .materials-table td.material-name-cell {
+  width: 28%;
+  min-width: 280px;
+  max-width: 460px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.app-shell .materials-table [data-column='category.name'] {
+  width: 19%;
+  min-width: 180px;
+  max-width: 260px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.app-shell .materials-table td[data-column='category.name'] {
+  color: var(--muted);
+  font-size: 12px;
+}
+.app-shell .materials-table [data-column='quantity'],
+.app-shell .materials-table [data-column='unitPrice'] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .materials-table [data-column='quantity'] .sort-button,
+.app-shell .materials-table [data-column='unitPrice'] .sort-button {
+  margin-left: auto;
+}
+.app-shell .materials-table [data-column='unit'],
+.app-shell .materials-table [data-column='stockStatus'],
+.app-shell .materials-table [data-column='active'] {
+  text-align: center;
+}
+.app-shell .materials-table [data-column='unit'] .sort-button,
+.app-shell .materials-table [data-column='stockStatus'] .sort-button,
+.app-shell .materials-table [data-column='active'] .sort-button {
+  margin-inline: auto;
+}
+.app-shell .materials-table th:last-child,
+.app-shell .materials-table td:last-child {
+  padding-left: 16px;
+  border-left: 1px solid var(--border);
+}
+.app-shell .materials-table .row-actions {
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+.app-shell .materials-table .row-actions button {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px;
+  border-radius: 7px;
+}
+.app-shell .materials-table .badge {
+  padding: 4px 7px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.app-shell .material-code-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.app-shell .copy-code-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--primary);
+  background: var(--panel);
+}
+.app-shell .copy-code-button:hover:not(:disabled) {
+  background: var(--soft);
+  border-color: var(--primary);
+}
+.app-shell .copy-code-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.request-nav-count {
+  margin-left: auto;
+  min-width: 22px;
+  border-radius: 12px;
+  padding: 2px 6px;
+  background: #fff1d6;
+  color: #805300;
+  text-align: center;
+  font-size: 11px;
+}
+
+.app-shell .sidebar .brand.sidebar-brand-logo {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 6px 22px;
+  text-align: center;
+  font-size: 20px;
+}
+.sidebar-brand-logo .sidebar-stelecom-logo {
+  display: block;
+  width: 104px;
+  height: 90px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.app-shell .sidebar .brand.sidebar-brand-logo small {
+  margin-top: 5px;
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+}
+
+.app-shell .table-toolbar > .search-select,
+.app-shell .filters > .search-select {
+  max-width: 300px;
+  flex: 1 1 230px;
+}
+
+.app-shell .filters > .search-select .search-select-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.app-shell .filters > .search-select input {
+  height: 40px;
 }

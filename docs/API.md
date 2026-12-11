@@ -1,15 +1,17 @@
-# API REST
+﻿# API REST
 
 Base: `http://localhost:3001/api`. Swagger em `/api/docs`, documento OpenAPI em `/api/openapi.json`.
+Na Vercel, use `/api/docs` (ou o atalho `/docs`) e `/api/openapi.json` (ou `/openapi.json`). As chamadas da API devem manter o prefixo `/api`.
 
-Envie JSON e, após login, `Authorization: Bearer <token>`. O token expira em oito horas. Inativação, alteração de perfil, redefinição de senha e logout invalidam sessões. Não há refresh token: após expiração, faça login novamente.
+Envie JSON e use o cookie HttpOnly definido pelo login. A sessao expira em oito horas.
 
 ## Autenticação
 
 | Método | Rota                    | Corpo / resultado                                                               |
 | ------ | ----------------------- | ------------------------------------------------------------------------------- |
-| POST   | `/auth/login`           | `{ "login": "email ou matrícula", "password": "senha" }` → `{ token, user }`    |
-| GET    | `/auth/me`              | Usuário atual, sem hash de senha                                                |
+| POST   | `/auth/login`           | `{ "login": "email ou matricula", "password": "senha" }` -> cookie de sessao e `{ user }` |
+| POST   | `/auth/portal/login`    | Login exclusivo do portal de pedidos; define cookie HttpOnly separado |
+| GET    | `/auth/me`              | Usuario atual, sem hash de senha                                                |
 | POST   | `/auth/logout`          | Revoga todas as sessões do usuário                                              |
 | POST   | `/auth/forgot-password` | `{ email }`; requer SMTP configurado; resposta genérica para impedir enumeração |
 | POST   | `/auth/reset-password`  | `{ token, password }`; link de uso único, válido por 30 minutos                 |
@@ -90,3 +92,14 @@ Transações bloqueiam o material/bem com `SELECT FOR UPDATE`. Saldo, lançament
 ## Erros
 
 Formato `{ "message": "Descrição em português" }`. Validação: 400; sessão inválida: 401; permissão: 403; inexistente: 404; código duplicado, vínculo ou saldo insuficiente: 409; limite de requisições: 429; erro interno: 500. Erros internos não expõem credenciais nem stack traces ao cliente.
+
+## Servidores da equipe (Quem somos)
+
+- `GET /api/team`: lista servidores por nome; exige sessão autenticada.
+- `POST /api/team`: cadastra servidor; permitido a ADMIN e MANAGER.
+- `PUT /api/team/:id`: edita servidor; permitido a ADMIN e MANAGER.
+
+Nome (`name`) e cargo/função (`position`) são obrigatórios. Campos opcionais: `registration` (matrícula única quando preenchida), `unit` (setor), `phone`, `email`, `bio` (apresentação, até 2.000 caracteres) e `photo`.
+A foto usa o mesmo processamento de perfis: JPG, PNG ou WebP de até 5 MB no navegador, convertido em JPEG de 192 × 192 pixels, enviado como data URL de até 60.000 caracteres. Links externos e SVG não são aceitos. Campos desconhecidos são rejeitados.
+Cadastro e edição salvam o servidor e a auditoria na mesma transação. Um registro da equipe não cria conta de acesso nem altera usuários. Respostas de erro: 400 para dados inválidos, 401 sem sessão, 403 sem permissão, 404 para edição de servidor inexistente e 409 para matrícula duplicada.
+Migração: `202610220002_team_members`.

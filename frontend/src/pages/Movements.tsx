@@ -25,9 +25,12 @@ export function Movements() {
   if (material) params.set('materialId', material);
   if (department) params.set('departmentId', department);
   if (category) params.set('categoryId', category);
-  const query = useQuery<Row[]>({
+  if (responsible.trim()) params.set('responsible', responsible.trim());
+  params.set('page', String(page));
+  params.set('pageSize', '20');
+  const query = useQuery<{ rows: Row[]; total: number; page: number; pageSize: number }>({
     queryKey: ['movements', params.toString()],
-    queryFn: () => api('/movements?' + params),
+    queryFn: () => api<{ rows: Row[]; total: number; page: number; pageSize: number }>('/movements?' + params),
   });
   const lookups = useQuery<Record<string, Row[]>>({
     queryKey: ['lookups'],
@@ -38,10 +41,9 @@ export function Movements() {
       return { categories, suppliers, departments, materials };
     },
   });
-  const rows = (query.data || []).filter((m) =>
-    m.user?.name.toLowerCase().includes(responsible.toLowerCase()),
-  );
-  const pages = Math.max(1, Math.ceil(rows.length / 20));
+  const rows = query.data?.rows || [];
+  const total = query.data?.total || 0;
+  const pages = Math.max(1, Math.ceil(total / 20));
   return (
     <>
       <div className="page-heading">
@@ -155,7 +157,7 @@ export function Movements() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.slice((page - 1) * 20, page * 20).map((m) => (
+                  {rows.map((m) => (
                     <tr key={m.id}>
                       <td>{date(m.date)}</td>
                       <td>
@@ -201,7 +203,7 @@ export function Movements() {
             </div>
             <div className="pagination">
               <span>
-                {rows.length} registros · Página {page} de {pages}
+                {total} registros · Página {page} de {pages}
               </span>
               <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
                 Anterior

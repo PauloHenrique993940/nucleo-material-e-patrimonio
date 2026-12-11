@@ -100,30 +100,38 @@ test('relatórios e arquivos PDF/Excel', async ({ page }, testInfo) => {
   expect(workbook.worksheets[0].getCell('A1').value).toBe('Núcleo de Material e Patrimônio');
   expect(workbook.worksheets[0].rowCount).toBeGreaterThan(6);
 });
-test('perfil de consulta não grava materiais nem movimentações', async ({ page }) => {
-  const token = await page.evaluate(() => localStorage.getItem('nucleo-token'));
+test('conta de coordenação só entra no portal e não acessa rotas da gestão', async ({ page }) => {
   const email = `viewer-e2e-${Date.now()}@test.local`;
   const password = 'Consulta-e2e-segura-123!';
   const response = await page.request.post('/api/users', {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { name: 'Consulta E2E', email, registration: email, password, role: 'VIEWER' },
+    headers: { 'X-Access-Area': 'management', Origin: new URL(page.url()).origin },
+    data: { name: 'Coordenação E2E', email, registration: email, password, role: 'VIEWER' },
   });
   expect(response.status()).toBe(201);
+  expect(
+    (await page.request.post('/api/auth/login', { data: { login: email, password } })).status(),
+  ).toBe(403);
   await page.getByRole('button', { name: 'Sair', exact: true }).click();
-  await page.getByLabel('E-mail ou matrícula').fill(email);
-  await page.getByLabel('Senha', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Entrar no sistema' }).click();
-  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Materiais', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Materiais', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Novo cadastro' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Entrada', exact: true })).toHaveCount(0);
-  const viewer = await page.evaluate(() => localStorage.getItem('nucleo-token'));
+  await expect(page.getByRole('heading', { name: 'Login de pedidos', exact: true })).toBeVisible();
+  await page.getByPlaceholder('Digite seu usuário').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  await page.locator('button[type="submit"]').click();
+  await expect(
+    page.getByRole('heading', { name: 'Solicitar materiais', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Voltar à gestão' })).toHaveCount(0);
   expect(
     (
       await page.request.post('/api/movements', {
-        headers: { Authorization: `Bearer ${viewer}` },
+        headers: { 'X-Access-Area': 'portal', Origin: new URL(page.url()).origin },
         data: {},
+      })
+    ).status(),
+  ).toBe(403);
+  expect(
+    (
+      await page.request.get('/api/users', {
+        headers: { 'X-Access-Area': 'portal', Origin: new URL(page.url()).origin },
       })
     ).status(),
   ).toBe(403);

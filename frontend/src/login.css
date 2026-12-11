@@ -394,3 +394,2532 @@
   object-fit: contain;
   background: transparent;
 }
+
+.request-login-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #19456b;
+  background: #edf3f8;
+  padding: 7px 10px;
+  border-radius: 5px;
+  margin-bottom: 16px;
+}
+.request-login-page .logistics-card {
+  border-top: 4px solid #19456b;
+}
+
+/* Portal de pedidos */
+.logistics-login.request-login-page {
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
+  gap: clamp(32px, 7vw, 130px);
+  background-position: center;
+  padding: clamp(28px, 5vw, 76px) clamp(28px, 7vw, 120px);
+}
+.request-login-page::before {
+  background: linear-gradient(100deg, #041a35f5 4%, #062952c9 50%, #062c50b3 100%);
+}
+.request-login-page .logistics-brand {
+  align-self: center;
+}
+.request-login-page .logistics-logo .logistics-brand-logo {
+  width: 76px;
+  height: 76px;
+}
+
+/* Refinamento da tela de acesso: marca e formulário com hierarquia clara. */
+.logistics-login.login-page {
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 480px);
+  gap: clamp(32px, 6vw, 88px);
+  padding: clamp(30px, 5vw, 72px) clamp(24px, 6.5vw, 104px);
+  background-position: center;
+}
+.logistics-login::before {
+  background: linear-gradient(90deg, #03172f9c 0%, #06264c54 50%, #03172f58 100%);
+}
+.logistics-brand { align-self: start; }
+.logistics-brand-content { max-width: 640px; }
+.logistics-logo { align-items: center; gap: 18px; }
+.logistics-logo .logistics-brand-logo { width: 88px; height: 88px; }
+.logistics-logo strong { max-width: 520px; font-size: clamp(25px, 2.5vw, 34px); line-height: 1.15; }
+.logistics-logo span { margin-top: 8px; font-size: 12px; letter-spacing: 3.5px; }
+.logistics-benefits { max-width: 500px; margin-top: 34px; gap: 0; }
+.logistics-benefits > div { min-height: 38px; padding-inline: 16px; }
+.logistics-benefits > div:first-child { padding-left: 0; }
+.logistics-benefits > div + div { border-left: 1px solid #ffffff40; }
+.logistics-benefits svg { width: 25px; height: 28px; color: #8bd7ff; }
+.logistics-benefits span { font-size: 11px; }
+.logistics-login .logistics-card {
+  max-width: 480px;
+  padding: 40px 42px 28px;
+  border: 1px solid #c5def35c;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #09264bd9, #103e70c9 58%, #082343e8);
+  box-shadow: 0 26px 80px #00142e70, inset 0 1px 0 #ffffff25;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.logistics-card h1 { font-size: 31px; letter-spacing: -.8px; }
+.logistics-card > p { margin-bottom: 27px; font-size: 14px; }
+.logistics-login .logistics-card form { gap: 17px; }
+.logistics-login .logistics-card label { gap: 7px; font-size: 13px; }
+.logistics-login .logistics-card input:not([type='checkbox']) {
+  height: 49px;
+  min-height: 49px;
+  border-color: #d4e3f24d;
+  border-radius: 9px;
+  background: #ffffff12;
+}
+.logistics-login .logistics-input > svg { top: 14px; width: 19px; height: 19px; }
+.logistics-login .password-field button { color: #d7eaff; }
+.logistics-options { min-height: 24px; }
+.logistics-login .logistics-options .logistics-remember { font-size: 12px; }
+.logistics-login .logistics-card .text-button { font-size: 12px; font-weight: 600; }
+.logistics-login .logistics-card form .primary {
+  min-height: 49px;
+  margin-top: 3px;
+  border: 1px solid #4b8cff;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #2875f4, #1458e8);
+  box-shadow: 0 8px 20px #001b4940;
+  font-size: 14px;
+}
+.logistics-security { margin-top: 24px; padding-top: 18px; font-size: 11px; }
+@media (max-width: 1050px) {
+  .logistics-login.login-page { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); gap: 26px; padding-inline: 30px; }
+  .logistics-logo .logistics-brand-logo { width: 76px; height: 76px; }
+  .logistics-login .logistics-card { padding: 34px 30px 24px; }
+}
+@media (max-width: 760px) {
+  .logistics-login.login-page { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px 20px; }
+  .logistics-brand { max-width: 480px; }
+  .logistics-logo { justify-content: flex-start; }
+  .logistics-logo strong { font-size: clamp(23px, 6vw, 30px); }
+  .logistics-benefits { margin-top: 20px; }
+  .logistics-benefits > div { padding-inline: 10px; }
+  .logistics-benefits > div:first-child { padding-left: 0; }
+  .logistics-login .logistics-card { max-width: 480px; padding: 30px 26px 23px; }
+}
+@media (max-width: 420px) {
+  .logistics-login.login-page { padding: 22px 14px; gap: 18px; }
+  .logistics-logo { gap: 12px; }
+  .logistics-logo .logistics-brand-logo { width: 62px; height: 62px; }
+  .logistics-benefits { gap: 8px; }
+  .logistics-benefits > div { gap: 6px; padding-inline: 6px; }
+  .logistics-benefits svg { width: 21px; }
+  .logistics-login .logistics-card { padding: 26px 19px 20px; border-radius: 15px; }
+}
+.request-login-page .logistics-logo strong {
+  font-size: clamp(20px, 2vw, 28px);
+  letter-spacing: -0.6px;
+}
+.request-login-page .logistics-logo span {
+  letter-spacing: 2px;
+  font-size: 11px;
+}
+.request-login-intro {
+  margin-top: clamp(38px, 6vw, 82px);
+  max-width: 650px;
+}
+.request-intro-eyebrow {
+  color: #80d7ed;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+.request-login-intro h2 {
+  color: white;
+  margin: 20px 0;
+  font-size: clamp(34px, 3.7vw, 60px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+  font-weight: 750;
+}
+.request-login-intro em {
+  color: #83dce7;
+  font-style: normal;
+}
+.request-login-intro p {
+  max-width: 440px;
+  font-size: 16px;
+  line-height: 1.8;
+  color: #c3d7eb;
+}
+.request-login-page .logistics-benefits {
+  max-width: 550px;
+  gap: 18px;
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid #ffffff25;
+}
+.request-login-page .logistics-benefits > div + div {
+  padding-left: 0;
+  border: 0;
+}
+.request-login-page .logistics-benefits span {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.logistics-login.request-login-page .logistics-card {
+  color-scheme: light;
+  --text: #18334d;
+  --muted: #64768b;
+  --border: #d9e4ed;
+  background: #ffffff;
+  border: 1px solid #ffffff;
+  border-radius: 26px;
+  padding: 38px;
+  box-shadow: 0 30px 90px #000b1d66;
+  backdrop-filter: none;
+}
+.request-login-page .request-login-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #eaf5f8;
+  color: #17627d;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  padding: 9px 12px;
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  font-weight: 750;
+}
+.request-login-page .logistics-card h1 {
+  color: #153651;
+  font-size: 31px;
+}
+.request-login-page .logistics-card > p {
+  color: #65778b;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+.logistics-login.request-login-page .logistics-card label {
+  color: #284359;
+  font-size: 13px;
+}
+.logistics-login.request-login-page .logistics-card input:not([type='checkbox']) {
+  color: #17364f;
+  border-color: #d6e2ec;
+  background: #f7fafc;
+  height: 52px;
+  border-radius: 11px;
+}
+.request-login-page .logistics-card input::placeholder {
+  color: #8392a4;
+}
+.request-login-page .logistics-input > svg,
+.logistics-login.request-login-page .password-field button {
+  color: #6b8295;
+}
+.logistics-login.request-login-page .logistics-card .text-button {
+  color: #176b95;
+}
+.logistics-login.request-login-page .logistics-card form .primary {
+  background: linear-gradient(105deg, #165e80, #173d65);
+  min-height: 52px;
+  border: 0;
+  box-shadow: 0 8px 18px #174c7026;
+}
+.logistics-login.request-login-page .logistics-card form .primary:hover {
+  background: #123d5d;
+}
+.request-login-page .logistics-security {
+  color: #708296;
+  border-color: #e4ebf1;
+  font-size: 11px;
+}
+.request-login-page .logistics-card .field-error {
+  color: #b42336;
+}
+.request-login-page .logistics-card .error-box {
+  background: #fff0f1;
+  color: #9f2535;
+  border-color: #f4bdc4;
+}
+.request-login-page .logistics-card .success-box {
+  background: #eaf9f0;
+  color: #236740;
+  border-color: #a6d9b7;
+}
+@media (max-width: 900px) {
+  .logistics-login.request-login-page {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 30px 20px;
+  }
+  .request-login-page .logistics-brand {
+    width: min(460px, 100%);
+    margin: auto;
+  }
+  .request-login-intro {
+    margin-top: 26px;
+  }
+  .request-login-intro h2 {
+    font-size: 36px;
+    letter-spacing: -1px;
+  }
+  .request-login-intro p,
+  .request-login-page .logistics-benefits {
+    display: none;
+  }
+  .request-login-page .logistics-logo .logistics-brand-logo {
+    width: 58px;
+    height: 58px;
+  }
+  .logistics-login.request-login-page .logistics-card {
+    padding: 28px;
+  }
+}
+@media (max-width: 420px) {
+  .request-login-intro h2 {
+    font-size: 30px;
+  }
+  .logistics-login.request-login-page .logistics-card {
+    padding: 25px 20px;
+  }
+  .request-login-page .logistics-options {
+    flex-wrap: wrap;
+  }
+}
+
+/* Composição do acesso ao portal */
+.logistics-login.request-login-page {
+  grid-template-columns: minmax(0, 1.12fr) minmax(380px, 0.88fr);
+  align-items: stretch;
+  gap: 0;
+  padding: clamp(24px, 5vh, 56px) max(28px, calc((100vw - 1320px) / 2));
+  background: radial-gradient(ellipse at 10% 5%, #dceaf3, transparent 55%), #edf2f7;
+  color-scheme: light;
+}
+.request-login-page::before {
+  display: none;
+}
+.request-login-page .logistics-brand {
+  align-self: stretch;
+  display: flex;
+  padding: clamp(32px, 4vw, 64px);
+  border-radius: 28px 0 0 28px;
+  background:
+    linear-gradient(145deg, #092c4ff5 5%, #09304ddd 60%, #063348db),
+    url('/images/login-warehouse.png') 35% center / cover;
+  box-shadow: 0 24px 65px #163e5a12;
+  overflow: hidden;
+}
+.request-login-page .logistics-brand-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 650px;
+  padding: 0;
+  width: 100%;
+}
+.request-login-page .logistics-logo {
+  gap: 15px;
+}
+.request-login-page .logistics-logo strong {
+  font-size: clamp(19px, 1.8vw, 25px);
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+}
+.request-login-page .logistics-logo .logistics-brand-logo {
+  width: 66px;
+  height: 66px;
+}
+.request-login-page .logistics-logo span {
+  font-size: 10px;
+  letter-spacing: 1.7px;
+  color: #bbd5e7;
+}
+.request-login-intro {
+  margin: 56px 0 38px;
+}
+.request-intro-eyebrow {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 2.2px;
+  color: #8dcbd7;
+}
+.request-login-intro h2 {
+  font-size: clamp(34px, 3.1vw, 48px);
+  line-height: 1.17;
+  letter-spacing: -1.6px;
+  margin: 22px 0;
+  max-width: 540px;
+}
+.request-login-intro em {
+  color: #9bdde0;
+}
+.request-login-intro p {
+  font-size: 14px;
+  line-height: 1.9;
+  max-width: 380px;
+  color: #c2d5e5;
+}
+.request-login-page .logistics-benefits {
+  display: grid;
+  gap: 18px;
+  margin-top: 0;
+  padding-top: 28px;
+  max-width: none;
+  border-top: 1px solid #ffffff20;
+}
+.request-login-page .logistics-benefits > div {
+  gap: 14px;
+}
+.request-login-page .logistics-benefits svg {
+  width: 22px;
+  height: 22px;
+  padding: 10px;
+  box-sizing: content-box;
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  background: #ffffff08;
+  color: #9bdde0;
+}
+.request-login-page .logistics-benefits span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e6eff6;
+}
+
+.request-login-page .logistics-access {
+  padding: 44px clamp(30px, 4vw, 64px);
+  background: #fff;
+  border-radius: 0 28px 28px 0;
+  box-shadow: 18px 24px 65px #163e5a0d;
+}
+.logistics-login.request-login-page .logistics-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  max-width: 380px;
+  background: transparent;
+}
+.request-access-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #e8f2f8, #edf8f7);
+  border: 1px solid #e0edf2;
+  border-radius: 18px;
+  color: #20647e;
+  margin-bottom: 22px;
+}
+.request-login-page .request-login-label {
+  padding: 0;
+  background: none;
+  color: #577486;
+  margin-bottom: 12px;
+  font-size: 9px;
+  letter-spacing: 1.8px;
+}
+.request-login-page .request-login-label svg {
+  display: none;
+}
+.request-login-page .logistics-card h1 {
+  font-size: 33px;
+  letter-spacing: -1.2px;
+  margin-bottom: 12px;
+  color: #132f46;
+}
+.request-login-page .logistics-card > p {
+  font-size: 13px;
+  line-height: 1.85;
+  margin-bottom: 32px;
+  color: #718293;
+}
+.logistics-login.request-login-page .logistics-card form {
+  gap: 22px;
+}
+.logistics-login.request-login-page .logistics-card input:not([type='checkbox']) {
+  height: 54px;
+  background: #f8fafc;
+  border-color: #dfe7ee;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.logistics-login.request-login-page .logistics-card input:focus-visible {
+  background: #fff !important;
+  border-color: #468ba4 !important;
+  outline: 3px solid #3286a315;
+}
+.logistics-login.request-login-page .logistics-card form .primary {
+  min-height: 54px;
+  background: linear-gradient(110deg, #174d70, #146e83);
+  border-radius: 12px;
+  box-shadow: 0 7px 17px #135e7920;
+  font-size: 14px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.logistics-login.request-login-page .logistics-card form .primary:hover {
+  background: #174d70;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px #135e792c;
+}
+.request-login-page .logistics-security {
+  margin-top: 30px;
+  padding-top: 22px;
+  font-size: 10px;
+  color: #82919f;
+}
+@media (max-width: 1050px) and (min-width: 901px) {
+  .request-login-page .logistics-brand {
+    padding: 32px;
+  }
+  .request-login-page .logistics-logo strong {
+    font-size: 19px;
+  }
+  .request-login-page .logistics-logo .logistics-brand-logo {
+    width: 54px;
+    height: 54px;
+  }
+  .request-login-page .logistics-access {
+    padding: 32px;
+  }
+}
+@media (max-width: 900px) {
+  .logistics-login.request-login-page {
+    grid-template-columns: 1fr;
+    padding: 24px;
+    background: #edf2f7;
+  }
+  .request-login-page .logistics-brand {
+    width: 100%;
+    max-width: 520px;
+    padding: 28px;
+    margin: auto;
+    border-radius: 24px 24px 0 0;
+  }
+  .request-login-page .logistics-brand-content {
+    min-height: 0;
+  }
+  .request-login-page .logistics-logo .logistics-brand-logo {
+    width: 52px;
+    height: 52px;
+  }
+  .request-login-page .logistics-logo strong {
+    font-size: 20px;
+  }
+  .request-login-intro {
+    margin: 26px 0 0;
+  }
+  .request-intro-eyebrow,
+  .request-login-intro p,
+  .request-login-page .logistics-benefits {
+    display: none;
+  }
+  .request-login-intro h2 {
+    font-size: 27px;
+    margin: 0;
+    letter-spacing: -0.8px;
+  }
+  .request-login-page .logistics-access {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 32px 28px;
+    border-radius: 0 0 24px 24px;
+  }
+  .request-access-icon {
+    display: none;
+  }
+  .request-login-page .logistics-card h1 {
+    font-size: 28px;
+  }
+  .request-login-page .logistics-card > p {
+    margin-bottom: 24px;
+  }
+}
+@media (max-width: 420px) {
+  .logistics-login.request-login-page {
+    padding: 16px;
+  }
+  .request-login-page .logistics-brand {
+    padding: 24px 22px;
+  }
+  .request-login-page .logistics-access {
+    padding: 28px 22px;
+  }
+  .request-login-page .logistics-logo strong {
+    font-size: 18px;
+  }
+  .request-login-page .logistics-logo span {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .request-login-intro h2 {
+    font-size: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logistics-login.request-login-page .logistics-card form .primary {
+    transition: none;
+  }
+}
+
+/* Símbolo institucional ao fundo, formulário em primeiro plano. */
+.logistics-login.request-login-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 36px 20px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #164c70 0%, #082b4b 55%, #041a32 100%);
+}
+.request-login-page::before {
+  display: block;
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: clamp(660px, 88vw, 1100px);
+  aspect-ratio: 1;
+  height: auto;
+  transform: translate(-50%, -50%);
+  background: url('/images/stelecom-logo.png') center / contain no-repeat;
+  opacity: 0.34;
+  z-index: 0;
+  pointer-events: none;
+}
+.request-login-page .logistics-brand {
+  position: relative;
+  z-index: 1;
+  align-self: auto;
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.request-login-page .logistics-brand-content {
+  display: block;
+  min-height: 0;
+}
+.request-login-page .logistics-logo {
+  justify-content: center;
+  gap: 12px;
+}
+.request-login-page .logistics-logo .logistics-brand-logo {
+  width: 52px;
+  height: 52px;
+}
+.request-login-page .logistics-logo strong {
+  font-size: 22px;
+}
+.request-login-page .logistics-logo span {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+}
+.request-login-page .request-login-intro,
+.request-login-page .logistics-benefits {
+  display: none;
+}
+.request-login-page .logistics-access {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 460px;
+  margin: 0;
+  padding: 36px 38px;
+  background: #fffffffa;
+  border: 1px solid #ffffffb3;
+  border-radius: 26px;
+  box-shadow:
+    0 28px 85px #00132666,
+    inset 0 1px 0 #ffffff;
+}
+.request-login-page .request-access-icon {
+  display: none;
+}
+@media (max-width: 600px) {
+  .logistics-login.request-login-page {
+    padding: 28px 18px;
+    gap: 22px;
+  }
+  .request-login-page .logistics-access {
+    padding: 30px 24px;
+    border-radius: 22px;
+  }
+  .request-login-page .logistics-logo strong {
+    font-size: 19px;
+  }
+  .request-login-page .logistics-logo .logistics-brand-logo {
+    width: 46px;
+    height: 46px;
+  }
+  .request-login-page::before {
+    width: 720px;
+    opacity: 0.27;
+  }
+}
+
+/* Painel transparente sobre o símbolo institucional. */
+.request-login-page .logistics-access {
+  background: rgba(7, 31, 55, 0.18);
+  border-color: #ffffff38;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  box-shadow:
+    0 20px 60px #00132626,
+    inset 0 1px 0 #ffffff20;
+}
+.logistics-login.request-login-page .logistics-card {
+  color-scheme: dark;
+  --text: #fff;
+  --muted: #d4e4f2;
+  color: #fff;
+}
+.request-login-page .logistics-card h1 {
+  color: #fff;
+}
+.request-login-page .logistics-card > p {
+  color: #d4e4f2;
+}
+.request-login-page .request-login-label {
+  color: #b8e5f3;
+}
+.logistics-login.request-login-page .logistics-card label {
+  color: #edf5fc;
+}
+.logistics-login.request-login-page .logistics-card input:not([type='checkbox']) {
+  background: #ffffff12;
+  border-color: #ffffff40;
+  color: #fff;
+}
+.request-login-page .logistics-card input::placeholder {
+  color: #c3d6e7;
+}
+.request-login-page .logistics-input > svg,
+.logistics-login.request-login-page .password-field button {
+  color: #c7e2f3;
+}
+.logistics-login.request-login-page .logistics-card input:focus-visible {
+  background: #ffffff1c !important;
+  border-color: #9cdbe9 !important;
+  outline: 3px solid #83d7ee25;
+}
+.logistics-login.request-login-page .logistics-card input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  box-shadow: 0 0 0 1000px #214760 inset;
+}
+.logistics-login.request-login-page .logistics-card .text-button {
+  color: #b8eafa;
+}
+.logistics-login.request-login-page .logistics-card form .primary {
+  background: linear-gradient(110deg, #167590, #207ba1);
+  border: 1px solid #91e3f52e;
+  box-shadow: 0 8px 24px #001a3233;
+}
+.logistics-login.request-login-page .logistics-card form .primary:hover {
+  background: #2085a3;
+}
+.request-login-page .logistics-security {
+  color: #c2d8e9;
+  border-color: #ffffff24;
+}
+.request-login-page .logistics-card .field-error {
+  color: #ffd2d9;
+}
+
+/* Login institucional sem fotografia de fundo. */
+.logistics-login.login-page {
+  --surface: #fff; --text: #172b3f; --muted: #637487; --border: #d7e1eb;
+  --input: #fff; --primary: #0057c8;
+  position: relative; isolation: isolate; display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(390px, 470px);
+  align-items: center; gap: clamp(36px, 6vw, 96px);
+  min-height: 100vh; min-height: 100svh;
+  padding: clamp(32px, 5vw, 72px) clamp(24px, 7vw, 112px);
+  overflow: hidden; color: #172b3f; color-scheme: light;
+  background: linear-gradient(90deg, #003b8f 0%, #0757b3 58%, #f4f7fb 58%, #f4f7fb 100%);
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+.logistics-login.login-page::before {
+  content: ''; position: absolute; z-index: -1; inset: 0; width: 58%;
+  background: radial-gradient(circle at 28% 20%, #2378ca55, transparent 36%), radial-gradient(circle at 75% 86%, #0b2d5a70, transparent 45%);
+  pointer-events: none;
+}
+.logistics-login .logistics-brand { align-self: center; width: 100%; max-width: 640px; }
+.logistics-login .logistics-brand-content { padding: 0; }
+.logistics-login .logistics-logo { align-items: center; gap: 18px; }
+.logistics-login .logistics-logo .logistics-brand-logo {
+  flex: 0 0 86px; width: 86px; height: 86px; padding: 6px; object-fit: contain;
+  background: #fff; border: 1px solid #ffffffb3; border-radius: 14px;
+  box-shadow: 0 8px 24px #001d4938;
+}
+.logistics-login .logistics-logo strong { color: #fff; font-size: clamp(25px, 2.5vw, 34px); line-height: 1.18; }
+.logistics-login .logistics-logo span { color: #d8e8fb; font-size: 12px; letter-spacing: 2.8px; }
+.logistics-login .logistics-benefits { max-width: 520px; margin-top: 36px; gap: 0; }
+.logistics-login .logistics-benefits > div { min-height: 40px; padding: 0 15px; }
+.logistics-login .logistics-benefits > div:first-child { padding-left: 0; }
+.logistics-login .logistics-benefits > div + div { border-left: 1px solid #ffffff45; }
+.logistics-login .logistics-benefits svg { width: 24px; height: 26px; color: #a6d8ff; }
+.logistics-login .logistics-benefits span { color: #eef5ff; font-size: 11px; }
+.logistics-login .logistics-access { width: 100%; }
+.logistics-login .logistics-card {
+  width: 100%; max-width: 470px; padding: 38px 40px 26px;
+  color: #172b3f; color-scheme: light; background: #fff;
+  border: 1px solid #dce5ef; border-radius: 16px;
+  box-shadow: 0 18px 48px #0b2b4c1c, 0 2px 6px #0b2b4c0a;
+}
+.logistics-login .logistics-card h1 { margin-bottom: 7px; color: #003b8f; font-size: 29px; letter-spacing: -.65px; }
+.logistics-login .logistics-card > p { margin-bottom: 25px; color: #637487; font-size: 14px; }
+.logistics-login .logistics-card label { color: #263d52; font-size: 13px; }
+.logistics-login .logistics-card input:not([type='checkbox']) {
+  min-height: 47px; height: 47px; color: #172b3f; background: #f8fafc;
+  border-color: #d3dee9; border-radius: 8px;
+}
+.logistics-login .logistics-card input::placeholder { color: #8291a0; }
+.logistics-login .logistics-input > svg { color: #71869b; }
+.logistics-login .password-field button { color: #5c7185; }
+.logistics-login .logistics-card input:focus-visible { background: #fff !important; border-color: #4386d8 !important; outline: 3px solid #0057c81c; }
+.logistics-login .logistics-options .logistics-remember { color: #4f6275; }
+.logistics-login .logistics-remember input { accent-color: #0057c8; }
+.logistics-login .logistics-card .text-button, .logistics-login .logistics-card .logistics-back { color: #0057c8; }
+.logistics-login .logistics-card .text-button:hover { color: #003b8f; }
+.logistics-login .logistics-card form .primary {
+  min-height: 48px; color: #fff; background: #0057c8; border: 1px solid #0057c8;
+  border-radius: 8px; box-shadow: 0 5px 13px #0057c82c;
+}
+.logistics-login .logistics-card form .primary:hover { background: #003b8f; border-color: #003b8f; }
+.logistics-login .logistics-security { color: #687b8c; border-top-color: #e3eaf1; }
+.logistics-login .logistics-card .field-error { color: #bd0010; }
+.logistics-login .logistics-card .error-box { color: #95131b; background: #fff0f2; border: 1px solid #f4c9cd; }
+.logistics-login .logistics-card .success-box { color: #17633d; background: #eaf6ef; border: 1px solid #c7e5d1; }
+.logistics-login.request-login-page {
+  grid-template-columns: minmax(0, 1fr) minmax(390px, 470px); align-content: center;
+  justify-items: stretch; gap: clamp(36px, 6vw, 96px);
+  padding: clamp(32px, 5vw, 72px) clamp(24px, 7vw, 112px); overflow: hidden;
+  background: linear-gradient(90deg, #003b8f 0%, #0757b3 58%, #f4f7fb 58%, #f4f7fb 100%);
+}
+.logistics-login.request-login-page::before {
+  display: block; inset: 0; left: 0; top: 0; width: 58%; opacity: 1; transform: none;
+  background: radial-gradient(circle at 28% 20%, #2378ca55, transparent 36%), radial-gradient(circle at 75% 86%, #0b2d5a70, transparent 45%);
+}
+.request-login-page .logistics-brand { align-self: center; max-width: 640px; }
+.request-login-page .logistics-logo { justify-content: flex-start; }
+.request-login-page .logistics-logo .logistics-brand-logo { width: 86px; height: 86px; }
+.request-login-page .request-login-intro { display: block; max-width: 520px; margin: 34px 0 0; color: #fff; }
+.request-login-page .request-login-intro .request-intro-eyebrow { color: #c8e0ff; }
+.request-login-page .request-login-intro h2 { color: #fff; }
+.request-login-page .request-login-intro p { color: #d8e8fb; }
+.request-login-page .logistics-benefits { display: none; }
+.request-login-page .logistics-access { max-width: 470px; padding: 0; background: transparent; border: 0; box-shadow: none; }
+.request-login-page .logistics-card { color: #172b3f; background: #fff; border: 1px solid #dce5ef; border-radius: 16px; box-shadow: 0 18px 48px #0b2b4c1c; }
+.request-login-page .logistics-card h1 { color: #003b8f; }
+.request-login-page .logistics-card > p { color: #637487; }
+.logistics-login.request-login-page .logistics-card label { color: #263d52; }
+.logistics-login.request-login-page .logistics-card input:not([type='checkbox']) { color: #172b3f; background: #f8fafc; border-color: #d3dee9; }
+.request-login-page .logistics-card input::placeholder { color: #8291a0; }
+.request-login-page .logistics-input > svg, .logistics-login.request-login-page .password-field button { color: #71869b; }
+.logistics-login.request-login-page .logistics-card .text-button { color: #0057c8; }
+.request-login-page .logistics-security { color: #687b8c; border-color: #e3eaf1; }
+@media (max-width: 900px) {
+  .logistics-login.login-page, .logistics-login.request-login-page { grid-template-columns: minmax(0, 1fr) minmax(330px, 420px); gap: 26px; padding-inline: 28px; }
+  .logistics-login .logistics-logo .logistics-brand-logo { flex-basis: 72px; width: 72px; height: 72px; }
+  .logistics-login .logistics-card { padding: 32px 28px 23px; }
+}
+@media (max-width: 720px) {
+  .logistics-login.login-page, .logistics-login.request-login-page {
+    grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center;
+    gap: 22px; padding: 28px 20px; background: #f4f7fb;
+  }
+  .logistics-login.login-page::before, .logistics-login.request-login-page::before {
+    inset: 0 0 auto; width: 100%; height: 250px; background: linear-gradient(130deg, #003b8f, #075fc4);
+  }
+  .logistics-login .logistics-brand, .request-login-page .logistics-brand { width: 100%; max-width: 470px; }
+  .logistics-login .logistics-logo strong { font-size: clamp(21px, 6vw, 27px); }
+  .logistics-login .logistics-logo span { font-size: 10px; letter-spacing: 1.8px; }
+  .logistics-login .logistics-brand-content { padding: 0; }
+  .logistics-login .logistics-access, .request-login-page .logistics-access { max-width: 470px; }
+  .request-login-page .request-login-intro { display: none; }
+}
+@media (max-width: 420px) {
+  .logistics-login.login-page, .logistics-login.request-login-page { padding: 22px 14px; gap: 18px; }
+  .logistics-login .logistics-logo { gap: 12px; }
+  .logistics-login .logistics-logo .logistics-brand-logo { flex-basis: 62px; width: 62px; height: 62px; }
+  .logistics-login .logistics-card, .request-login-page .logistics-card { padding: 25px 20px 20px; border-radius: 13px; }
+}
+
+/* Paleta Bahia + STELECOM para a tela de acesso. */
+.logistics-login.login-page,
+.logistics-login.request-login-page {
+  background: linear-gradient(90deg, #0057c8 0%, #0754b3 58%, #f4f7fb 58%, #f4f7fb 100%);
+}
+.logistics-login.login-page::before,
+.logistics-login.request-login-page::before {
+  background:
+    linear-gradient(90deg, transparent calc(100% - 3px), #e30613 calc(100% - 3px)),
+    radial-gradient(circle at 25% 20%, #2678d233, transparent 36%),
+    radial-gradient(circle at 76% 85%, #003b8f55, transparent 44%);
+}
+.logistics-login .logistics-logo span { color: #a9e7ff; }
+.logistics-login .logistics-benefits svg { color: #66d7f5; }
+.logistics-login .logistics-benefits > div + div { border-left-color: #79d7f077; }
+.logistics-login .logistics-card h1 { color: #003b8f; }
+.logistics-login .logistics-card form .primary { background: #0057c8; border-color: #0057c8; }
+.logistics-login .logistics-card form .primary:hover { background: #003b8f; border-color: #003b8f; }
+.logistics-login .logistics-card .text-button,
+.logistics-login .logistics-card .logistics-back { color: #0057c8; }
+@media (max-width: 720px) {
+  .logistics-login.login-page::before,
+  .logistics-login.request-login-page::before {
+    background: linear-gradient(0deg, #e30613 0 3px, transparent 3px), linear-gradient(130deg, #003b8f, #0057c8 76%, #0754b3);
+  }
+}
+
+/* Composi��o centralizada com identifica��o STELECOM e Governo da Bahia. */
+.logistics-login.login-page,
+.logistics-login.request-login-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 22px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 36px 18px 44px;
+  overflow: auto;
+  background: #eef1f7;
+}
+.logistics-login.login-page::before,
+.logistics-login.request-login-page::before {
+  inset: 0 0 auto;
+  width: 100%;
+  height: 230px;
+  opacity: 1;
+  transform: none;
+  background: linear-gradient(180deg, #e4e8f1 0%, #edf0f6 84%, #eef1f7 100%);
+  border-top: 3px solid #0057c8;
+}
+.logistics-login .logistics-brand,
+.request-login-page .logistics-brand {
+  align-self: auto;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  text-align: center;
+}
+.logistics-login .logistics-brand-content { padding: 0; }
+.logistics-login .logistics-logo,
+.request-login-page .logistics-logo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.logistics-seals { display: flex; align-items: center; justify-content: center; gap: 11px; }
+.logistics-login .logistics-stelecom-seal {
+  display: block;
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 3px #173c6620);
+}
+.logistics-login .logistics-logo .logistics-brand-logo {
+  display: block;
+  flex: 0 0 50px;
+  width: 50px;
+  height: 50px;
+  padding: 3px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+  box-shadow: 0 2px 7px #18355312;
+}
+.logistics-login .logistics-logo strong {
+  display: block;
+  color: #173a69;
+  font-size: clamp(23px, 3vw, 30px);
+  letter-spacing: -.45px;
+  line-height: 1.22;
+}
+.logistics-login .logistics-logo span {
+  display: block;
+  margin-top: 5px;
+  color: #0057c8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.logistics-login .logistics-benefits,
+.request-login-page .request-login-intro { display: none; }
+.logistics-login .logistics-access,
+.request-login-page .logistics-access {
+  display: block;
+  width: min(100%, 460px);
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.logistics-login .logistics-card,
+.request-login-page .logistics-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 24px 28px 20px;
+  color: #24384d;
+  color-scheme: light;
+  background: #fff;
+  border: 1px solid #d5dce7;
+  border-top: 4px solid #1711a8;
+  border-radius: 4px;
+  box-shadow: 0 8px 22px #1d2c451c;
+}
+.logistics-login .logistics-card h1,
+.request-login-page .logistics-card h1 {
+  margin: 0 0 6px;
+  color: #18366b;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.logistics-login .logistics-card > p,
+.request-login-page .logistics-card > p {
+  margin: 0 0 19px;
+  color: #6a7889;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.logistics-login .logistics-card form,
+.request-login-page .logistics-card form { gap: 12px; }
+.logistics-login .logistics-card label,
+.request-login-page .logistics-card label { gap: 6px; color: #30445a; font-size: 12px; }
+.logistics-login .logistics-card input:not([type='checkbox']),
+.request-login-page .logistics-card input:not([type='checkbox']) {
+  height: 42px;
+  min-height: 42px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  color: #213449;
+  background: #eaf1fc;
+  border: 1px solid #cfdaea;
+  border-radius: 3px;
+  font-size: 13px;
+}
+.logistics-login .logistics-input > svg,
+.request-login-page .logistics-input > svg { top: 12px; color: #75879a; }
+.logistics-login .logistics-card input::placeholder,
+.request-login-page .logistics-card input::placeholder { color: #7f8da0; }
+.logistics-login .password-field button,
+.request-login-page .password-field button { color: #596f85; }
+.logistics-login .logistics-card input:focus-visible,
+.request-login-page .logistics-card input:focus-visible {
+  background: #fff !important;
+  border-color: #4386d8 !important;
+  outline: 2px solid #0057c81a;
+}
+.logistics-login .logistics-options,
+.request-login-page .logistics-options { min-height: 26px; }
+.logistics-login .logistics-options .logistics-remember,
+.request-login-page .logistics-options .logistics-remember { color: #55677b; font-size: 11px; }
+.logistics-login .logistics-remember input,
+.request-login-page .logistics-remember input { accent-color: #1711a8; }
+.logistics-login .logistics-card .text-button,
+.logistics-login .logistics-card .logistics-back,
+.request-login-page .logistics-card .text-button { color: #0057c8; font-size: 11px; }
+.logistics-login .logistics-card form .primary,
+.request-login-page .logistics-card form .primary {
+  min-height: 42px;
+  margin-top: 2px;
+  color: #fff;
+  background: #1711a8;
+  border: 1px solid #1711a8;
+  border-radius: 3px;
+  box-shadow: 0 3px 8px #1711a82e;
+  font-size: 14px;
+  font-weight: 600;
+}
+.logistics-login .logistics-card form .primary:hover,
+.request-login-page .logistics-card form .primary:hover { background: #0c328c; border-color: #0c328c; }
+.logistics-login .logistics-security,
+.request-login-page .logistics-security {
+  margin-top: 17px;
+  padding-top: 13px;
+  color: #728196;
+  border-top: 1px solid #e2e7ee;
+  font-size: 10px;
+}
+@media (max-width: 520px) {
+  .logistics-login.login-page,
+  .logistics-login.request-login-page { gap: 18px; padding: 24px 14px 30px; }
+  .logistics-login.login-page::before,
+  .logistics-login.request-login-page::before { height: 190px; }
+  .logistics-login .logistics-stelecom-seal { width: 60px; height: 60px; }
+  .logistics-login .logistics-logo .logistics-brand-logo { flex-basis: 44px; width: 44px; height: 44px; }
+  .logistics-login .logistics-logo strong { font-size: 22px; }
+  .logistics-login .logistics-card,
+  .request-login-page .logistics-card { padding: 22px 18px 18px; }
+}
+.logistics-login .logistics-institutional-mark {
+  display: block;
+  width: min(368px, calc(100vw - 36px));
+  max-width: 100%;
+  height: auto;
+  max-height: 159px;
+  object-fit: contain;
+  margin: 0 auto 2px;
+}
+.logistics-login .logistics-logo > div { margin-top: 2px; }
+.logistics-login .logistics-brand-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 700px;
+  margin: 1px auto 0;
+  text-align: left;
+}
+.logistics-login .logistics-brand-title > div { min-width: 0; }
+.logistics-login .logistics-warehouse-symbol {
+  display: flex;
+  flex: 0 0 82px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 82px;
+  height: 56px;
+  color: #003b8f;
+  background: #eaf2ff;
+  border: 1px solid #cbdcf1;
+  border-bottom: 3px solid #e6b63e;
+  border-radius: 8px;
+}
+.logistics-login .logistics-warehouse-symbol .warehouse-outline { color: #003b8f; stroke-width: 1.8; }
+.logistics-login .logistics-warehouse-symbol .forklift-outline { color: #11a8c3; stroke-width: 1.9; }
+@media (max-width: 520px) {
+  .logistics-login .logistics-brand-title { gap: 10px; }
+  .logistics-login .logistics-warehouse-symbol { flex-basis: 68px; width: 68px; height: 48px; }
+  .logistics-login .logistics-warehouse-symbol .warehouse-outline { width: 29px; }
+  .logistics-login .logistics-warehouse-symbol .forklift-outline { width: 24px; }
+}
+.logistics-login .logistics-stock-symbol {
+  display: flex;
+  flex: 0 0 82px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 82px;
+  height: 56px;
+  color: #003b8f;
+  background: #eaf2ff;
+  border: 1px solid #cbdcf1;
+  border-bottom: 3px solid #e6b63e;
+  border-radius: 8px;
+}
+.logistics-login .logistics-stock-symbol .stock-boxes-icon { color: #003b8f; stroke-width: 1.8; }
+.logistics-login .logistics-stock-symbol .stock-truck-icon { color: #11a8c3; stroke-width: 1.9; }
+@media (max-width: 520px) {
+  .logistics-login .logistics-stock-symbol { flex-basis: 68px; width: 68px; height: 48px; }
+  .logistics-login .logistics-stock-symbol .stock-boxes-icon { width: 29px; }
+  .logistics-login .logistics-stock-symbol .stock-truck-icon { width: 24px; }
+}
+
+/* Layout do acesso conforme a identidade institucional e o modelo enviado. */
+.logistics-login.login-page,
+.logistics-login.request-login-page {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 32px 16px 42px;
+  overflow: auto;
+  background: #eaf0fa;
+}
+.logistics-login.login-page::before,
+.logistics-login.request-login-page::before {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at -5% 95%, transparent 0 150px, #d4e5ff 151px 153px, transparent 154px),
+    radial-gradient(ellipse at 105% 5%, transparent 0 190px, #dce9fb 191px 193px, transparent 194px),
+    linear-gradient(180deg, #e7effb, #f4f6fa 78%);
+}
+.logistics-login .logistics-brand,
+.request-login-page .logistics-brand {
+  width: min(100%, 460px);
+  max-width: 460px;
+  margin: 0 auto;
+  text-align: center;
+}
+.logistics-login .logistics-brand-content {
+  padding: 12px 22px 17px;
+  color: #fff;
+  background: linear-gradient(145deg, #003b8f, #0057c8 76%, #087cb6);
+  border: 1px solid #164e9a;
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 10px 22px #123d7622;
+}
+.logistics-login .logistics-logo,
+.request-login-page .logistics-logo { gap: 7px; }
+.logistics-login .logistics-gov-bahia-mark {
+  display: block;
+  width: min(100%, 260px);
+  height: 58px;
+  object-fit: cover;
+  object-position: center;
+  background: #fff;
+  border: 1px solid #ffffffb5;
+  border-radius: 30px;
+}
+.logistics-login .logistics-institutional-mark {
+  width: min(100%, 260px);
+  max-height: none;
+  height: auto;
+  margin: 0 auto;
+  filter: brightness(0) invert(1);
+}
+.logistics-login .logistics-brand-title {
+  gap: 10px;
+  margin-top: 2px;
+  text-align: left;
+}
+.logistics-login .logistics-stock-symbol {
+  flex-basis: 58px;
+  width: 58px;
+  height: 52px;
+  color: #fff;
+  background: #ffffff15;
+  border-color: #ffffff45;
+  border-bottom-color: #e8b742;
+  border-radius: 7px;
+}
+.logistics-login .logistics-stock-symbol .stock-boxes-icon { color: #fff; }
+.logistics-login .logistics-stock-symbol .stock-truck-icon { color: #73e2f4; }
+.logistics-login .logistics-brand-title > div { flex: 1; }
+.logistics-login .logistics-brand-title strong {
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.12;
+  letter-spacing: -.2px;
+}
+.logistics-login .logistics-brand-title span:not(.logistics-stock-symbol) {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 7px;
+  color: #fff;
+  background: #12a8ce;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.logistics-login .logistics-benefits,
+.request-login-page .request-login-intro { display: none; }
+.logistics-login .logistics-access,
+.request-login-page .logistics-access {
+  width: min(100%, 460px);
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 17px 28px 21px;
+  background: #fff;
+  border: 1px solid #d5deeb;
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 14px 30px #17375626;
+}
+.logistics-login .logistics-card,
+.request-login-page .logistics-card {
+  max-width: none;
+  padding: 0;
+  color: #23384d;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.logistics-login .logistics-card h1,
+.request-login-page .logistics-card h1 { color: #173d78; font-size: 17px; }
+.logistics-login .logistics-card > p,
+.request-login-page .logistics-card > p { margin-bottom: 13px; font-size: 11px; }
+.logistics-login .logistics-card form,
+.request-login-page .logistics-card form { gap: 9px; }
+.logistics-login .logistics-card label,
+.request-login-page .logistics-card label { gap: 4px; font-size: 10px; }
+.logistics-login .logistics-card input:not([type='checkbox']),
+.request-login-page .logistics-card input:not([type='checkbox']) {
+  height: 37px;
+  min-height: 37px;
+  padding: 7px 11px;
+  background: #eaf1fc;
+  border-color: #c6d6ec;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.logistics-login .logistics-input > svg,
+.request-login-page .logistics-input > svg { top: 9px; left: 11px; width: 16px; height: 16px; }
+.logistics-login .logistics-input input { padding-left: 34px !important; }
+.logistics-login .password-field input { padding-right: 38px !important; }
+.logistics-login .password-field button { top: 1px; right: 2px; padding: 8px; }
+.logistics-login .logistics-options,
+.request-login-page .logistics-options { min-height: 23px; }
+.logistics-login .logistics-options .logistics-remember,
+.request-login-page .logistics-options .logistics-remember { font-size: 10px; }
+.logistics-login .logistics-card .text-button,
+.logistics-login .logistics-card .logistics-back,
+.request-login-page .logistics-card .text-button { font-size: 10px; }
+.logistics-login .logistics-card form .primary,
+.request-login-page .logistics-card form .primary {
+  min-height: 39px;
+  margin-top: 1px;
+  background: #1711a8;
+  border-color: #1711a8;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.logistics-login .logistics-security,
+.request-login-page .logistics-security { margin-top: 11px; padding-top: 9px; font-size: 9px; }
+@media (max-width: 520px) {
+  .logistics-login.login-page,
+  .logistics-login.request-login-page { padding: 24px 13px 30px; }
+  .logistics-login .logistics-brand-content { padding: 10px 15px 14px; }
+  .logistics-login .logistics-gov-bahia-mark { width: min(100%, 230px); height: 50px; }
+  .logistics-login .logistics-institutional-mark { width: min(100%, 230px); }
+  .logistics-login .logistics-brand-title strong { font-size: 16px; }
+  .logistics-login .logistics-access { padding: 16px 20px 18px; }
+}
+/* Ajuste fino para aproximar a referencia compacta do acesso. */
+.logistics-login .logistics-logo,
+.request-login-page .logistics-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.logistics-login .logistics-brand,
+.request-login-page .logistics-brand,
+.logistics-login .logistics-access,
+.request-login-page .logistics-access {
+  width: min(100%, 420px);
+  max-width: 420px;
+}
+.logistics-login .logistics-brand-content {
+  padding: 8px 14px 10px;
+  border-radius: 25px 25px 0 0;
+}
+.logistics-login .logistics-gov-bahia-mark {
+  width: min(100%, 280px);
+  height: 34px;
+  object-fit: cover;
+  border-radius: 22px;
+}
+.logistics-login .logistics-institutional-mark {
+  width: min(76%, 230px);
+  height: 78px;
+  object-fit: contain;
+}
+.logistics-login .logistics-brand-title {
+  width: min(100%, 300px);
+  justify-content: flex-start;
+  gap: 9px;
+  margin-top: 1px;
+}
+.logistics-login .logistics-stock-symbol {
+  flex: 0 0 53px;
+  width: 53px;
+  height: 46px;
+  border-radius: 5px;
+}
+.logistics-login .logistics-stock-symbol .stock-boxes-icon { width: 30px; height: 30px; }
+.logistics-login .logistics-stock-symbol .stock-truck-icon { width: 23px; height: 23px; }
+.logistics-login .logistics-brand-title strong { font-size: 16px; }
+.logistics-login .logistics-brand-title span:not(.logistics-stock-symbol) {
+  margin-top: 3px;
+  padding: 2px 5px;
+  font-size: 8px;
+}
+.logistics-login .logistics-access,
+.request-login-page .logistics-access {
+  padding: 10px 24px 12px;
+  border-radius: 0 0 25px 25px;
+}
+.logistics-login .logistics-card h1,
+.request-login-page .logistics-card h1 { margin-bottom: 3px; font-size: 15px; }
+.logistics-login .logistics-card > p,
+.request-login-page .logistics-card > p { margin-bottom: 8px; font-size: 9px; }
+.logistics-login .logistics-card form,
+.request-login-page .logistics-card form { gap: 6px; }
+.logistics-login .logistics-card label,
+.request-login-page .logistics-card label { gap: 3px; font-size: 9px; }
+.logistics-login .logistics-card input:not([type='checkbox']),
+.request-login-page .logistics-card input:not([type='checkbox']) {
+  height: 26px;
+  min-height: 26px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 9px;
+}
+.logistics-login .logistics-input > svg,
+.request-login-page .logistics-input > svg { top: 5px; left: 8px; width: 15px; height: 15px; }
+.logistics-login .logistics-input input { padding-left: 29px !important; }
+.logistics-login .password-field input { padding-right: 32px !important; }
+.logistics-login .password-field button { top: 0; right: 0; padding: 4px 7px; }
+.logistics-login .logistics-options,
+.request-login-page .logistics-options { min-height: 19px; }
+.logistics-login .logistics-options .logistics-remember,
+.request-login-page .logistics-options .logistics-remember { font-size: 8px; }
+.logistics-login .logistics-card .text-button,
+.logistics-login .logistics-card .logistics-back,
+.request-login-page .logistics-card .text-button { font-size: 8px; }
+.logistics-login .logistics-card form .primary,
+.request-login-page .logistics-card form .primary {
+  min-height: 27px;
+  height: 27px;
+  margin-top: 0;
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+.logistics-login .logistics-security,
+.request-login-page .logistics-security { margin-top: 8px; padding-top: 6px; font-size: 7px; }
+@media (max-width: 520px) {
+  .logistics-login.login-page,
+  .logistics-login.request-login-page { padding: 22px 10px; }
+  .logistics-login .logistics-brand,
+  .request-login-page .logistics-brand,
+  .logistics-login .logistics-access,
+  .request-login-page .logistics-access { width: min(82vw, 300px); }
+  .logistics-login .logistics-brand-content { padding: 6px 10px 8px; }
+  .logistics-login .logistics-gov-bahia-mark { width: 100%; height: 32px; }
+  .logistics-login .logistics-institutional-mark { width: 78%; height: 70px; }
+  .logistics-login .logistics-brand-title { width: 100%; }
+  .logistics-login .logistics-brand-title strong { font-size: 14px; }
+  .logistics-login .logistics-access { padding: 9px 20px 10px; }
+}
+/* Proporcoes da referencia enviada: cartao compacto e marcas em coluna. */
+@media (max-width: 520px) {
+  .logistics-login.login-page,
+  .logistics-login.request-login-page { padding: 14px 8px; }
+  .logistics-login .logistics-brand,
+  .request-login-page .logistics-brand,
+  .logistics-login .logistics-access,
+  .request-login-page .logistics-access { width: min(70vw, 300px); }
+  .logistics-login .logistics-institutional-mark {
+    width: 78%;
+    height: 70px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+  }
+  .logistics-login .logistics-gov-bahia-mark { width: 100%; height: 32px; }
+}
+/* Mostra o logotipo estadual completo dentro da faixa branca arredondada. */
+.logistics-login .logistics-gov-bahia-frame {
+  display: flex;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 280px);
+  height: 34px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e8edf5;
+  border-radius: 20px;
+}
+.logistics-login .logistics-gov-bahia-mark {
+  display: block;
+  flex: 0 0 145px;
+  width: 145px;
+  height: 145px;
+  max-width: none;
+  object-fit: contain;
+  border: 0;
+  border-radius: 0;
+}
+@media (max-width: 520px) {
+  .logistics-login .logistics-gov-bahia-frame { width: 100%; height: 32px; flex-basis: 32px; }
+  .logistics-login .logistics-gov-bahia-mark { flex-basis: 140px; width: 140px; height: 140px; }
+}
+/* Faixa do Governo: usa escala controlada para nao cortar a marca. */
+.logistics-login .logistics-gov-bahia-frame {
+  flex: 0 0 34px;
+  width: min(100%, 280px);
+  height: 34px;
+  margin: 0;
+  background-color: #fff;
+  background-image: url('/images/governo-bahia.jpg');
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 130px 130px;
+  border: 1px solid #e8edf5;
+  border-radius: 20px;
+}
+@media (max-width: 520px) {
+  .logistics-login .logistics-gov-bahia-frame {
+    flex-basis: 32px;
+    height: 32px;
+    background-size: 125px 125px;
+  }
+}
+/* Mantem a arte original da STELECOM legivel sobre o cabecalho azul. */
+.logistics-login .logistics-institutional-mark {
+  display: block;
+  flex: 0 0 auto;
+  width: min(100%, 248px);
+  height: 106px;
+  max-height: none;
+  margin: 0 auto;
+  padding: 4px;
+  object-fit: contain;
+  filter: none;
+  background: #fff;
+  border: 1px solid #e5ebf4;
+  border-radius: 6px;
+}
+@media (max-width: 520px) {
+  .logistics-login .logistics-institutional-mark {
+    width: min(100%, 230px);
+    height: 98px;
+  }
+}
+/* Refinamento de hierarquia, leitura e ergonomia do acesso. */
+.logistics-login.login-page,
+.logistics-login.request-login-page {
+  min-height: 100svh;
+  padding: 32px 18px;
+  background:
+    radial-gradient(ellipse at 0% 100%, #dce9fb 0, transparent 34%),
+    radial-gradient(ellipse at 100% 0%, #e2edfc 0, transparent 30%),
+    linear-gradient(145deg, #edf3fb 0%, #f5f7fb 55%, #eaf0f8 100%);
+}
+.logistics-login.login-page::before,
+.logistics-login.request-login-page::before {
+  height: 100%;
+  border: 0;
+  opacity: .55;
+  background:
+    radial-gradient(ellipse at 0% 100%, transparent 0 190px, #d4e3f7 191px 193px, transparent 194px),
+    radial-gradient(ellipse at 100% 0%, transparent 0 230px, #dce9f8 231px 233px, transparent 234px);
+}
+.logistics-login .logistics-brand,
+.request-login-page .logistics-brand,
+.logistics-login .logistics-access,
+.request-login-page .logistics-access {
+  width: min(100%, 440px);
+  max-width: 440px;
+}
+.logistics-login .logistics-brand-content {
+  padding: 14px 22px 17px;
+  background: linear-gradient(135deg, #092f75 0%, #0645a8 65%, #087ab5 100%);
+  border: 1px solid #174f9d;
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 14px 28px #153d7024;
+}
+.logistics-login .logistics-logo,
+.request-login-page .logistics-logo { gap: 9px; }
+.logistics-login .logistics-gov-bahia-frame {
+  flex-basis: 38px;
+  height: 38px;
+  background-size: 142px 142px;
+  border-color: #dce6f3;
+  box-shadow: 0 2px 7px #001e4930;
+}
+.logistics-login .logistics-institutional-mark {
+  width: min(100%, 252px);
+  height: 104px;
+  padding: 5px;
+  border-radius: 8px;
+  box-shadow: 0 3px 10px #001e492b;
+}
+.logistics-login .logistics-brand-title {
+  width: min(100%, 312px);
+  gap: 12px;
+  margin-top: 3px;
+}
+.logistics-login .logistics-stock-symbol {
+  flex-basis: 58px;
+  width: 58px;
+  height: 54px;
+  background: #ffffff19;
+  border-color: #ffffff48;
+  border-bottom-color: #f0c24a;
+  border-radius: 8px;
+}
+.logistics-login .logistics-brand-title strong {
+  font-size: 18px;
+  line-height: 1.18;
+}
+.logistics-login .logistics-brand-title span:not(.logistics-stock-symbol) {
+  margin-top: 5px;
+  padding: 4px 7px;
+  font-size: 9px;
+  letter-spacing: .06em;
+}
+.logistics-login .logistics-access,
+.request-login-page .logistics-access {
+  padding: 18px 30px 17px;
+  background: #fff;
+  border: 1px solid #d6e0ed;
+  border-top: 0;
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 18px 38px #17375624;
+}
+.logistics-login .logistics-card h1,
+.request-login-page .logistics-card h1 {
+  margin: 0 0 5px;
+  color: #092f75;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -.25px;
+}
+.logistics-login .logistics-card > p,
+.request-login-page .logistics-card > p {
+  margin: 0 0 17px;
+  color: #667085;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.logistics-login .logistics-card form,
+.request-login-page .logistics-card form { gap: 12px; }
+.logistics-login .logistics-card label,
+.request-login-page .logistics-card label {
+  gap: 5px;
+  color: #34465c;
+  font-size: 11px;
+  font-weight: 600;
+}
+.logistics-login .logistics-card input:not([type='checkbox']),
+.request-login-page .logistics-card input:not([type='checkbox']) {
+  height: 40px;
+  min-height: 40px;
+  padding: 9px 12px;
+  color: #26384d;
+  background: #f3f7fd;
+  border: 1px solid #cbd8e8;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.logistics-login .logistics-input > svg,
+.request-login-page .logistics-input > svg { top: 11px; left: 12px; width: 17px; height: 17px; }
+.logistics-login .logistics-input input { padding-left: 38px !important; }
+.logistics-login .password-field input { padding-right: 44px !important; }
+.logistics-login .password-field button { top: 2px; right: 3px; padding: 8px; }
+.logistics-login .logistics-options,
+.request-login-page .logistics-options { min-height: 24px; }
+.logistics-login .logistics-options .logistics-remember,
+.request-login-page .logistics-options .logistics-remember {
+  color: #596a7e;
+  font-size: 10px;
+  font-weight: 500;
+}
+.logistics-login .logistics-remember input,
+.request-login-page .logistics-remember input { width: 15px; height: 15px; accent-color: #0645a8; }
+.logistics-login .logistics-card .text-button,
+.logistics-login .logistics-card .logistics-back,
+.request-login-page .logistics-card .text-button {
+  color: #0645a8;
+  font-size: 10px;
+  font-weight: 600;
+}
+.logistics-login .logistics-card form .primary,
+.request-login-page .logistics-card form .primary {
+  min-height: 42px;
+  height: 42px;
+  margin-top: 1px;
+  background: #1010a8;
+  border: 1px solid #1010a8;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px #1010a82b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .025em;
+  text-transform: uppercase;
+}
+.logistics-login .logistics-card form .primary:hover,
+.request-login-page .logistics-card form .primary:hover {
+  background: #092f75;
+  border-color: #092f75;
+  box-shadow: 0 6px 14px #092f7538;
+  transform: translateY(-1px);
+}
+.logistics-login .logistics-card input:focus-visible,
+.request-login-page .logistics-card input:focus-visible {
+  background: #fff;
+  border-color: #2875d7;
+  box-shadow: 0 0 0 3px #2875d724;
+  outline: none;
+}
+.logistics-login .logistics-security,
+.request-login-page .logistics-security {
+  margin-top: 13px;
+  padding-top: 11px;
+  color: #667085;
+  border-top: 1px solid #e3e9f1;
+  font-size: 9px;
+}
+@media (max-width: 520px) {
+  .logistics-login.login-page,
+  .logistics-login.request-login-page { padding: 18px 12px; }
+  .logistics-login .logistics-brand,
+  .request-login-page .logistics-brand,
+  .logistics-login .logistics-access,
+  .request-login-page .logistics-access { width: min(100%, 380px); }
+  .logistics-login .logistics-brand-content { padding: 12px 15px 14px; }
+  .logistics-login .logistics-gov-bahia-frame { flex-basis: 35px; height: 35px; }
+  .logistics-login .logistics-institutional-mark { height: 92px; }
+  .logistics-login .logistics-brand-title { width: min(100%, 312px); }
+  .logistics-login .logistics-brand-title strong { font-size: 16px; }
+  .logistics-login .logistics-access,
+  .request-login-page .logistics-access { padding: 16px 21px 15px; }
+}
+/* Cabecalho claro solicitado, com identidade e contraste preservados. */
+.logistics-login .logistics-brand-content {
+  color: #092f75;
+  background: linear-gradient(145deg, #f6f9fe 0%, #eaf2fc 100%);
+  border: 1px solid #d7e4f4;
+  border-bottom: 0;
+  box-shadow: 0 12px 26px #17375616;
+}
+.logistics-login .logistics-brand-title strong { color: #092f75; }
+.logistics-login .logistics-stock-symbol {
+  color: #0645a8;
+  background: #fff;
+  border-color: #c7d9ef;
+  border-bottom-color: #e6b63e;
+}
+.logistics-login .logistics-stock-symbol .stock-boxes-icon { color: #0645a8; }
+.logistics-login .logistics-stock-symbol .stock-truck-icon { color: #0799b5; }
+.logistics-login .logistics-brand-title span:not(.logistics-stock-symbol) {
+  color: #fff;
+  background: #087fae;
+}
+.logistics-login .logistics-gov-bahia-frame {
+  border-color: #d9e3f0;
+  box-shadow: 0 2px 6px #17375612;
+}
+.logistics-login .logistics-institutional-mark {
+  border-color: #e0e8f2;
+  box-shadow: 0 2px 8px #17375612;
+}
+/* A arte simbolo_fw.png ja tem transparencia; remove a placa branca. */
+.logistics-login .logistics-institutional-mark {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* A marca STELECOM usa toda a largura interna sem deformar ou cortar. */
+.logistics-login .logistics-institutional-mark {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Faixa Governo da Bahia em largura total no topo do cartao. */
+.logistics-login .logistics-brand-content {
+  padding: 0 22px 17px;
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+}
+.logistics-login .logistics-gov-bahia-frame {
+  flex: 0 0 76px;
+  width: calc(100% + 44px);
+  max-width: none;
+  height: 76px;
+  margin: 0 -22px 10px;
+  background-color: #fff;
+  background-position: center center;
+  background-size: 280px 280px;
+  border: 0;
+  border-radius: 22px 22px 0 0;
+  box-shadow: inset 0 -1px 0 #dce5f0;
+}
+@media (max-width: 520px) {
+  .logistics-login .logistics-brand-content { padding: 0 15px 14px; }
+  .logistics-login .logistics-gov-bahia-frame {
+    flex-basis: 66px;
+    width: calc(100% + 30px);
+    height: 66px;
+    margin: 0 -15px 9px;
+    background-size: 245px 245px;
+  }
+}
+/* Remove o espaco externo acima do cartao de login. */
+.logistics-login.login-page,
+.logistics-login.request-login-page {
+  align-content: start;
+  padding-top: 0;
+}
+/* Centraliza o cartao na tela sem perder a rolagem em telas baixas. */
+.logistics-login.login-page,
+.logistics-login.request-login-page {
+  align-content: center;
+  justify-content: center;
+  padding-top: 32px;
+}
+/* Equilibra a escala da identidade visual com o titulo do nucleo. */
+.logistics-login .logistics-institutional-mark {
+  width: min(100%, 320px);
+  max-width: 320px;
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.logistics-login .logistics-brand-title {
+  width: min(100%, 330px);
+  margin: 2px auto 0;
+  gap: 14px;
+}
+.logistics-login .logistics-brand-content { padding-bottom: 19px; }
+@media (max-width: 520px) {
+  .logistics-login .logistics-institutional-mark {
+    width: min(100%, 300px);
+    max-width: 300px;
+  }
+  .logistics-login .logistics-brand-title { width: min(100%, 310px); gap: 11px; }
+}
+/* Cabecalho simplificado conforme solicitado. */
+.logistics-login .logistics-stock-symbol { display: none; }
+.logistics-login .logistics-brand-title {
+  justify-content: center;
+  text-align: center;
+}
+.logistics-login .logistics-brand-title > div { flex: 0 1 auto; }
+.logistics-login .logistics-brand-title > div > span { display: none; }
+/* Mais respiro entre as marcas, identificacao e formulario. */
+.logistics-login .logistics-logo,
+.request-login-page .logistics-logo { gap: 15px; }
+.logistics-login .logistics-brand-title {
+  margin-top: 14px;
+  padding-bottom: 4px;
+}
+.logistics-login .logistics-brand-content { padding-bottom: 27px; }
+.logistics-login .logistics-access,
+.request-login-page .logistics-access { padding-top: 24px; }
+.logistics-login .logistics-card h1,
+.request-login-page .logistics-card h1 { margin-bottom: 8px; }
+.logistics-login .logistics-card > p,
+.request-login-page .logistics-card > p { margin-bottom: 21px; }
+.logistics-login .logistics-card form,
+.request-login-page .logistics-card form { gap: 16px; }
+.logistics-login .logistics-card label,
+.request-login-page .logistics-card label { gap: 7px; }
+.logistics-login .logistics-security,
+.request-login-page .logistics-security { margin-top: 17px; padding-top: 14px; }
+@media (max-width: 520px) {
+  .logistics-login .logistics-logo,
+  .request-login-page .logistics-logo { gap: 12px; }
+  .logistics-login .logistics-brand-title { margin-top: 11px; }
+  .logistics-login .logistics-access,
+  .request-login-page .logistics-access { padding-top: 20px; }
+}
+/* Reduz a marca STELECOM sem alterar sua proporcao. */
+.logistics-login .logistics-institutional-mark {
+  width: min(100%, 280px);
+  max-width: 280px;
+  height: auto;
+}
+@media (max-width: 520px) {
+  .logistics-login .logistics-institutional-mark {
+    width: min(100%, 260px);
+    max-width: 260px;
+  }
+}
+/* Elimina a folga entre a faixa da Bahia e a marca STELECOM. */
+.logistics-login .logistics-logo,
+.request-login-page .logistics-logo { gap: 0; }
+.logistics-login .logistics-gov-bahia-frame { margin-bottom: 0; }
+/* Separa as marcas para evitar que o cabecalho fique visualmente embolado. */
+.logistics-login .logistics-logo,
+.request-login-page .logistics-logo { gap: 12px; }
+.logistics-login .logistics-gov-bahia-frame { margin-bottom: 0; }
+.logistics-login .logistics-brand-title { margin-top: 2px; }
+.logistics-login .logistics-gov-bahia-frame { margin-bottom: 10px; }
+/* Contraste reforcado no acesso das coordenacoes. */
+.logistics-login.request-login-page .logistics-card {
+  color-scheme: light;
+  --text: #344054;
+  --muted: #667085;
+  color: #344054;
+}
+.request-login-page .request-login-label {
+  color: #0645a8;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.logistics-login.request-login-page .logistics-card h1 { color: #092f75; }
+.logistics-login.request-login-page .logistics-card > p {
+  color: #53657c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.logistics-login.request-login-page .logistics-card label { color: #344054; }
+.logistics-login.request-login-page .logistics-card input:not([type='checkbox']) {
+  color: #26384d;
+  background: #f3f7fd;
+  border-color: #cbd8e8;
+}
+.logistics-login.request-login-page .logistics-card input::placeholder { color: #667085; }
+.logistics-login.request-login-page .logistics-card input:focus-visible {
+  color: #26384d;
+  background: #fff !important;
+  border-color: #2875d7 !important;
+  outline: 3px solid #2875d724 !important;
+}
+.logistics-login.request-login-page .logistics-input > svg,
+.logistics-login.request-login-page .password-field button { color: #596f85; }
+.logistics-login.request-login-page .logistics-options .logistics-remember { color: #475569; }
+.logistics-login.request-login-page .logistics-card .text-button { color: #0645a8; }
+.logistics-login.request-login-page .logistics-security { color: #667085; border-color: #e3e9f1; }
+.logistics-login.request-login-page .logistics-card .field-error { color: #b42318; }
+.logistics-login.request-login-page .logistics-card .error-box {
+  color: #912018;
+  background: #fff1f0;
+  border-color: #fecdca;
+}
+
+/* Login principal alinhado à referência do Almoxarifado. */
+.management-login.login-page {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 28px 18px 34px;
+  overflow-x: hidden;
+  color-scheme: light;
+  background: #8dc4f1 url('/images/login-warehouse.png') center / cover fixed no-repeat;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.management-login.login-page::before {
+  z-index: -1;
+  background: linear-gradient(110deg, #d7edffb8 0%, #92c8f0a8 56%, #8dc2e9aa 100%);
+}
+.management-login .login-shell {
+  width: min(100%, 675px);
+  overflow: hidden;
+  border-radius: 36px;
+  background: #f9fbfe;
+  box-shadow: 0 18px 34px #134c7a40;
+}
+.management-login .logistics-brand,
+.management-login .logistics-access { width: 100%; max-width: none; }
+.management-login .logistics-brand-content {
+  padding: 0;
+  color: #fff;
+  overflow: hidden;
+  background: #0b398d;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.management-login .logistics-logo { display: flex; flex-direction: column; gap: 0; }
+.management-login .logistics-gov-bahia-frame {
+  flex: 0 0 84px;
+  width: 100%;
+  height: 84px;
+  margin: 0;
+  background-color: #fff;
+  background-size: 300px 300px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 -1px #e7edf5;
+}
+.management-login .logistics-institutional-mark { display: none; }
+.management-login .logistics-brand-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  width: 100%;
+  min-height: 187px;
+  margin: 0;
+  padding: 26px 34px;
+  color: #fff;
+  text-align: left;
+  background: linear-gradient(112deg, #0c489f, #0a337e);
+}
+.management-login .logistics-brand-title > div { flex: 0 1 330px; }
+.management-login .logistics-brand-title .login-eyebrow {
+  display: block;
+  margin: 0 0 2px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.management-login .logistics-brand-title strong {
+  color: #fff;
+  font-size: 31px;
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -.8px;
+}
+.management-login .logistics-brand-title .login-system-name {
+  display: inline-block;
+  margin-top: 13px;
+  padding: 9px 17px;
+  color: #fff;
+  background: #08a0d9;
+  border-radius: 22px;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.management-login .login-stock-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 130px;
+  width: 130px;
+  height: 112px;
+  color: white;
+  border-right: 1px solid #ffffff6b;
+}
+.management-login .login-stock-icon svg:last-child {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  padding: 3px;
+  color: #fff;
+  fill: #f6a623;
+  background: #f6a623;
+  border-radius: 3px;
+}
+.management-login .logistics-access {
+  display: block;
+  padding: 23px 48px 0;
+  background: #f9fbfe;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.management-login .logistics-card {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  color: #1c3557;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.management-login .logistics-card h1 { margin: 0 0 4px; color: #0c3985; font-size: 25px; letter-spacing: -.4px; }
+.management-login .logistics-card > p { margin: 0 0 17px; color: #526784; font-size: 13px; }
+.management-login .logistics-card form { gap: 10px; }
+.management-login .logistics-card label { gap: 5px; color: #23436a; font-size: 12px; }
+.management-login .logistics-card input:not([type='checkbox']) {
+  height: 45px;
+  min-height: 45px;
+  color: #19385f;
+  background: #fff;
+  border: 1px solid #91baff;
+  border-radius: 12px;
+  box-shadow: 0 2px 5px #1a4d8210;
+  font-size: 13px;
+}
+.management-login .logistics-card input::placeholder { color: #536984; opacity: 1; }
+.management-login .logistics-input > svg { top: 13px; color: #163b70; }
+.management-login .logistics-card .password-field button { color: #163b70; }
+.management-login .logistics-card input:focus-visible { background: #fff !important; border-color: #1874dc !important; }
+.management-login .logistics-options { margin: 1px 0 2px; }
+.management-login .logistics-options .logistics-remember { color: #334b69; font-size: 11px; }
+.management-login .logistics-remember input { width: 18px; height: 18px; accent-color: #0754b3; }
+.management-login .logistics-card .text-button,
+.management-login .logistics-card .logistics-back { color: #0754b3; font-size: 11px; }
+.management-login .logistics-card form .primary {
+  min-height: 51px;
+  margin-top: 1px;
+  background: linear-gradient(105deg, #0878d4, #0a3184 72%);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 6px 12px #15396830;
+  font-size: 18px;
+  font-weight: 750;
+  text-transform: none;
+}
+.management-login .logistics-card form .primary:hover { background: linear-gradient(105deg, #066ac0, #092c75 72%); }
+.management-login .login-benefits {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  max-width: none;
+  margin: 31px 0 0;
+  padding: 15px 0 13px;
+  border-top: 1px solid #b5d0fb;
+}
+.management-login .login-benefits > div {
+  display: flex;
+  min-height: 58px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  color: #073984;
+  text-align: center;
+}
+.management-login .login-benefits > div + div { padding-left: 0; border-left: 1px solid #b5d0fb; }
+.management-login .login-benefits svg { width: 21px; height: 21px; color: #073984; }
+.management-login .login-benefits span { color: #173c75; font-size: 10px; line-height: 1.2; }
+.management-login .login-benefits .barcode-icon { font-size: 19px; letter-spacing: 2px; line-height: 21px; }
+.management-login .logistics-security {
+  margin: 0;
+  padding: 12px 0 21px;
+  color: #667a98;
+  border-top: 1px solid #d5e3f7;
+  font-size: 10px;
+}
+.management-login .login-page-caption {
+  margin-top: 58px;
+  color: #16447a;
+  font-size: 9px;
+  text-align: center;
+}
+.management-login .logistics-card .field-error { color: #b42318; }
+.management-login .logistics-card .error-box { color: #912018; background: #fff1f0; border-color: #fecdca; }
+.management-login .logistics-card .success-box { color: #05603a; background: #ecfdf3; border-color: #a6f4c5; }
+@media (max-width: 600px) {
+  .management-login.login-page { padding: 16px 12px 22px; background-attachment: scroll; }
+  .management-login .login-shell { border-radius: 25px; }
+  .management-login .logistics-gov-bahia-frame { flex-basis: 68px; height: 68px; background-size: 248px 248px; }
+  .management-login .logistics-brand-title { min-height: 152px; gap: 14px; padding: 20px 15px; }
+  .management-login .login-stock-icon { flex-basis: 84px; width: 84px; height: 92px; }
+  .management-login .login-stock-icon > svg:first-child { width: 40px; }
+  .management-login .logistics-brand-title strong { font-size: clamp(22px, 7vw, 29px); }
+  .management-login .logistics-brand-title .login-eyebrow { font-size: 10px; }
+  .management-login .logistics-brand-title .login-system-name { margin-top: 9px; padding: 7px 10px; font-size: 9px; }
+  .management-login .logistics-access { padding: 22px 24px 0; }
+  .management-login .logistics-card h1 { font-size: 22px; }
+  .management-login .login-benefits { margin-top: 24px; }
+  .management-login .login-benefits span { font-size: 9px; }
+  .management-login .login-page-caption { margin-top: 24px; }
+}
+.request-login-page .request-login-shell { display: contents; }
+.management-login .login-shell > .logistics-security { margin: 0 48px; padding: 11px 0 21px; }
+@media (max-width: 600px) { .management-login .login-shell > .logistics-security { margin-inline: 24px; } }
+.management-login.login-page {
+  background: linear-gradient(135deg, #e7f3ff 0%, #9bcdf3 58%, #86bee9 100%);
+}
+/* Ícones compostos e fundo conforme a referência atualizada. */
+.management-login.login-page {
+  background: linear-gradient(110deg, #d7edff99 0%, #92c8f088 56%, #8dc2e988 100%), url('/images/login-warehouse.png') center / cover fixed no-repeat;
+}
+.management-login .login-stock-icon { display: block; }
+.management-login .login-stock-icon svg:first-child {
+  position: absolute;
+  left: 4px;
+  bottom: 12px;
+  width: 55px;
+  height: 55px;
+}
+.management-login .login-stock-icon svg:nth-child(2) {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  width: 48px;
+  height: 48px;
+}
+.management-login .login-stock-icon svg:last-child {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0;
+  color: #fff;
+  fill: none;
+  background: transparent;
+}
+.management-login .login-benefits svg { stroke-width: 1.65; }
+@media (max-width: 600px) { .management-login.login-page { background-attachment: scroll; } }
+/* Fundo sem fotografia e símbolo de almoxarifado em destaque. */
+.management-login.login-page {
+  background: linear-gradient(135deg, #e7f3ff 0%, #9bcdf3 58%, #86bee9 100%);
+}
+.management-login .login-stock-icon svg:first-child {
+  left: 0;
+  right: 0;
+  top: 20px;
+  bottom: auto;
+  width: 68px;
+  height: 68px;
+  margin: auto;
+}
+.management-login .login-stock-icon svg:nth-child(2) {
+  right: 5px;
+  bottom: 10px;
+  top: auto;
+  width: 27px;
+  height: 27px;
+  color: #f6a623;
+}
+.management-login .login-stock-icon svg:last-child { right: 0; bottom: 0; }
+@media (max-width: 600px) {
+  .management-login.login-page { background: linear-gradient(135deg, #e7f3ff 0%, #9bcdf3 58%, #86bee9 100%); }
+  .management-login .login-stock-icon svg:first-child { top: 17px; width: 56px; height: 56px; }
+}
+/* Fundo azul contínuo nas laterais e cabeçalho do Núcleo sem painel azul. */
+.management-login.login-page {
+  background: linear-gradient(135deg, #b9def8 0%, #8fc5ef 52%, #79b8e8 100%);
+}
+.management-login .logistics-brand-content { background: #fff; }
+.management-login .logistics-brand-title {
+  color: #0b398d;
+  background: #fff;
+}
+.management-login .logistics-brand-title strong,
+.management-login .logistics-brand-title .login-eyebrow { color: #0b398d; }
+.management-login .login-stock-icon { color: #0b398d; border-right-color: #b5d0fb; }
+.management-login .login-stock-icon svg:nth-child(2) { color: #f6a623; }
+@media (max-width: 600px) {
+  .management-login.login-page { background: linear-gradient(135deg, #b9def8 0%, #8fc5ef 52%, #79b8e8 100%); }
+}
+/* Ajuste fino para reproduzir a referência enviada. */
+.management-login .login-shell {
+  width: min(100%, 506px);
+  border-radius: 27px;
+}
+.management-login .logistics-gov-bahia-frame {
+  flex-basis: 66px;
+  height: 66px;
+  background-image: url('/images/governo-bahia.jpg');
+  background-size: 230px 230px;
+  background-position: center;
+  border-bottom: 1px solid #edf1f7;
+}
+.management-login .logistics-brand-title {
+  min-height: 142px;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 20px 59px;
+  background: #fff;
+}
+.management-login .login-stock-icon {
+  flex: 0 0 97px;
+  width: 97px;
+  height: 84px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: #0788b1;
+}
+.management-login .login-stock-icon svg:first-child {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 51px;
+  height: 51px;
+  margin: auto;
+}
+.management-login .login-stock-icon svg:nth-child(2) {
+  right: 5px;
+  bottom: 9px;
+  width: 19px;
+  height: 19px;
+  color: #ffc033;
+}
+.management-login .login-stock-icon svg:last-child { right: 1px; bottom: 2px; width: 15px; height: 15px; }
+.management-login .logistics-brand-title > div { flex: 0 1 auto; }
+.management-login .logistics-brand-title .login-eyebrow {
+  width: fit-content;
+  margin: 0 0 3px;
+  padding: 3px 6px;
+  color: #fff;
+  background: #0788b1;
+  border-radius: 3px;
+  font-size: 7px;
+  line-height: 1.1;
+}
+.management-login .logistics-brand-title strong {
+  color: #06439a;
+  font-size: 23px;
+  line-height: 1.04;
+  letter-spacing: -.4px;
+}
+.management-login .logistics-brand-title .login-system-name {
+  margin-top: 6px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  font-size: 6px;
+}
+.management-login .logistics-access { padding: 18px 36px 0; }
+.management-login .logistics-card h1 { font-size: 18px; }
+.management-login .logistics-card > p { margin-bottom: 14px; font-size: 10px; }
+.management-login .logistics-card form { gap: 7px; }
+.management-login .logistics-card label { gap: 4px; font-size: 9px; }
+.management-login .logistics-card input:not([type='checkbox']) {
+  height: 35px;
+  min-height: 35px;
+  padding-block: 7px;
+  border-radius: 8px;
+  background: #eaf1ff;
+  font-size: 10px;
+}
+.management-login .logistics-input > svg { top: 10px; width: 13px; height: 13px; }
+.management-login .logistics-card .password-field button { top: 0; padding: 8px; }
+.management-login .logistics-card .password-field button svg { width: 14px; height: 14px; }
+.management-login .logistics-login .logistics-options .logistics-remember,
+.management-login .logistics-options .logistics-remember { font-size: 8px; }
+.management-login .logistics-remember input { width: 13px; height: 13px; }
+.management-login .logistics-card .text-button { font-size: 8px; }
+.management-login .logistics-card form .primary { min-height: 39px; font-size: 13px; border-radius: 8px; }
+.management-login .login-benefits { margin-top: 22px; padding: 10px 0 9px; }
+.management-login .login-benefits > div { min-height: 43px; gap: 3px; }
+.management-login .login-benefits svg { width: 15px; height: 15px; }
+.management-login .login-benefits span { font-size: 7px; }
+.management-login .login-shell > .logistics-security { margin: 0 36px; padding: 9px 0 15px; font-size: 7px; }
+.management-login .login-shell > .logistics-security svg { width: 11px; height: 11px; }
+.management-login .login-page-caption { display: none; }
+@media (max-width: 600px) {
+  .management-login .login-shell { width: min(100%, 506px); border-radius: 27px; }
+  .management-login .logistics-gov-bahia-frame { flex-basis: 66px; height: 66px; background-size: 230px 230px; }
+  .management-login .logistics-brand-title { min-height: 142px; gap: 16px; padding: 20px clamp(20px, 10vw, 59px); }
+  .management-login .login-stock-icon { flex-basis: 97px; width: 97px; height: 84px; }
+  .management-login .login-stock-icon svg:first-child { top: 0; width: 51px; height: 51px; }
+  .management-login .logistics-brand-title strong { font-size: clamp(20px, 5.8vw, 23px); }
+  .management-login .logistics-access { padding: 18px 36px 0; }
+  .management-login .login-benefits { margin-top: 22px; }
+  .management-login .login-shell > .logistics-security { margin-inline: 36px; }
+}
+/* Faixa azul para a identidade do Núcleo. */
+.management-login .logistics-brand-title {
+  background: linear-gradient(110deg, #0c489f 0%, #0a337e 100%);
+}
+.management-login .logistics-brand-title strong,
+.management-login .logistics-brand-title .login-eyebrow { color: #fff; }
+.management-login .logistics-brand-title .login-eyebrow { background: #0788b1; }
+.management-login .logistics-brand-title .login-system-name { background: #08a0d9; }
+.management-login .login-stock-icon { background: transparent; }
+.management-login .logistics-brand-title .login-stock-icon {
+  background: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+/* Título sem painel colorido, com contraste sobre o cabeçalho branco. */
+.management-login .logistics-brand-title { background: #fff !important; }
+.management-login .logistics-brand-title strong { color: #06439a !important; }
+.management-login .logistics-brand-title .login-eyebrow,
+.management-login .logistics-brand-title .login-system-name { background: #0788b1; color: #fff; }
+.management-login .login-stock-icon { color: #0788b1; }
+.management-login .login-stock-icon svg:first-child { color: #0788b1; }
+.management-login .login-stock-icon svg:last-child { color: #0788b1; }
+.management-login .logistics-brand-title { background: linear-gradient(110deg, #0c489f 0%, #0a337e 100%) !important; }
+.management-login .logistics-brand-title strong { color: #fff !important; }
+.management-login .login-stock-icon,
+.management-login .login-stock-icon svg:first-child,
+.management-login .login-stock-icon svg:last-child { color: #fff; }
+.management-login .logistics-brand-title .login-eyebrow {
+  background: transparent !important;
+  padding-inline: 0;
+}
+.management-login .logistics-brand-title .login-eyebrow {
+  margin: 0 0 2px;
+  font-size: 23px;
+  line-height: 1.04;
+  font-weight: 750;
+  letter-spacing: -.4px;
+}
+@media (max-width: 600px) {
+  .management-login .logistics-brand-title .login-eyebrow {
+    font-size: clamp(20px, 5.8vw, 23px);
+  }
+}
+.management-login .logistics-brand-title .login-eyebrow {
+  font-size: 23px !important;
+  line-height: 1.04 !important;
+}
+@media (max-width: 600px) {
+  .management-login .logistics-brand-title .login-eyebrow {
+    font-size: clamp(20px, 5.8vw, 23px) !important;
+  }
+}
+.management-login .logistics-brand-title { gap: 16px; }
+.management-login .login-stock-icon { flex-basis: 80px; width: 80px; }
+.management-login .logistics-brand-title .login-eyebrow { font-size: 23px !important; line-height: 1.04 !important; }
+.management-login .logistics-brand-title strong { font-size: 22px; }
+@media (max-width: 600px) {
+  .management-login .login-stock-icon { flex-basis: 80px; width: 80px; }
+  .management-login .logistics-brand-title .login-eyebrow { font-size: clamp(20px, 5.8vw, 23px) !important; }
+  .management-login .logistics-brand-title strong { font-size: clamp(19px, 5.6vw, 22px); }
+}
+.management-login .logistics-brand-title .login-eyebrow,
+.management-login .logistics-brand-title strong {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 22px !important;
+  font-weight: 750;
+  line-height: 1.04 !important;
+  letter-spacing: -.4px;
+}
+@media (max-width: 600px) {
+  .management-login .logistics-brand-title .login-eyebrow,
+  .management-login .logistics-brand-title strong {
+    font-size: clamp(19px, 5.6vw, 22px) !important;
+  }
+}
+.management-login .logistics-brand-title .login-eyebrow,
+.management-login .logistics-brand-title strong { text-transform: uppercase; }
+.management-login .logistics-brand-title {
+  justify-content: flex-start;
+  gap: 10px;
+  padding-inline: 44px;
+}
+.management-login .login-stock-icon { flex-basis: 80px; width: 80px; }
+.management-login .logistics-brand-title > div { flex: 0 1 auto; }
+.management-login .logistics-brand-title .login-eyebrow { margin-bottom: 2px; }
+@media (max-width: 600px) {
+  .management-login .logistics-brand-title { gap: 10px; padding-inline: clamp(24px, 8vw, 44px); }
+  .management-login .login-stock-icon { flex-basis: 80px; width: 80px; }
+}
+.management-login .logistics-brand-title > div { text-align: center; }
+.management-login .logistics-brand-title .login-eyebrow { display: block; white-space: nowrap; }
+.management-login .logistics-brand-title strong { display: block; }
+/* Contraste e foco visível para acessibilidade. */
+.management-login .logistics-card { color: #102a4c; }
+.management-login .logistics-card h1 { color: #07367d; }
+.management-login .logistics-card > p,
+.management-login .logistics-card label { color: #183451; }
+.management-login .logistics-card label { font-weight: 700; }
+.management-login .logistics-card input:not([type='checkbox']) {
+  color: #102a4c;
+  background: #fff;
+  border: 2px solid #315f9a;
+}
+.management-login .logistics-card input::placeholder { color: #465b73; opacity: 1; }
+.management-login .logistics-input > svg { color: #173d70; }
+.management-login .password-field { position: relative; }
+.management-login .password-field > svg:first-child {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 11px;
+  color: #173d70;
+  pointer-events: none;
+}
+.management-login .logistics-card .password-field input { padding-left: 36px !important; }
+.management-login .logistics-card .password-field button { color: #173d70; }
+.management-login .logistics-card .text-button { color: #003b83; text-decoration: underline; }
+.management-login .logistics-options .logistics-remember { color: #183451; }
+.management-login .logistics-remember input { outline: 1px solid #315f9a; outline-offset: 1px; }
+.management-login .logistics-card input:focus-visible,
+.management-login .logistics-card button:focus-visible,
+.management-login .logistics-card a:focus-visible {
+  outline: 3px solid #e28a00 !important;
+  outline-offset: 3px;
+  border-color: #07367d !important;
+}
+.management-login .logistics-security { color: #344b66; }
+.management-login .logistics-card form .primary { background: #06459a; }
+.management-login .logistics-card form .primary:hover { background: #052f68; }
+/* Escala ampliada da tela de login em monitores. */
+@media (min-width: 601px) {
+  .management-login .login-shell { width: min(100%, 675px); border-radius: 36px; }
+  .management-login .logistics-gov-bahia-frame {
+    flex-basis: 84px;
+    height: 84px;
+    background-size: 300px 300px;
+  }
+  .management-login .logistics-brand-title {
+    min-height: 187px;
+    gap: 16px;
+    padding-inline: 58px;
+  }
+  .management-login .login-stock-icon { flex-basis: 112px; width: 112px; height: 112px; }
+  .management-login .login-stock-icon svg:first-child { width: 68px; height: 68px; }
+  .management-login .login-stock-icon svg:nth-child(2) { width: 27px; height: 27px; }
+  .management-login .login-stock-icon svg:last-child { width: 23px; height: 23px; }
+  .management-login .logistics-brand-title .login-eyebrow,
+  .management-login .logistics-brand-title strong { font-size: 28px !important; }
+  .management-login .logistics-access { padding: 24px 48px 0; }
+  .management-login .logistics-card h1 { font-size: 25px; }
+  .management-login .logistics-card > p { margin-bottom: 17px; font-size: 13px; }
+  .management-login .logistics-card form { gap: 10px; }
+  .management-login .logistics-card label { gap: 5px; font-size: 12px; }
+  .management-login .logistics-card input:not([type='checkbox']) {
+    height: 45px;
+    min-height: 45px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .management-login .logistics-input > svg { top: 13px; width: 17px; height: 17px; }
+  .management-login .password-field > svg:first-child { top: 13px; left: 12px; width: 16px; height: 16px; }
+  .management-login .logistics-card form .primary { min-height: 51px; font-size: 18px; border-radius: 11px; }
+  .management-login .login-benefits { margin-top: 30px; padding: 14px 0 12px; }
+  .management-login .login-benefits > div { min-height: 58px; }
+  .management-login .login-benefits svg { width: 21px; height: 21px; }
+  .management-login .login-benefits span { font-size: 10px; }
+  .management-login .login-shell > .logistics-security { margin-inline: 48px; padding: 12px 0 20px; font-size: 10px; }
+  .management-login .login-shell > .logistics-security svg { width: 14px; height: 14px; }
+}
+/* Tipografia ampliada para leitura confortável no login. */
+.management-login .logistics-card h1 { font-size: 29px !important; }
+.management-login .logistics-card > p { font-size: 16px !important; line-height: 1.5; }
+.management-login .logistics-card label { font-size: 15px !important; }
+.management-login .logistics-card input:not([type='checkbox']) {
+  min-height: 52px !important;
+  height: 52px !important;
+  font-size: 16px !important;
+}
+.management-login .logistics-input > svg { top: 16px !important; }
+.management-login .password-field > svg:first-child { top: 17px !important; }
+.management-login .logistics-options .logistics-remember { font-size: 14px !important; }
+.management-login .logistics-card .text-button { font-size: 14px !important; }
+.management-login .logistics-card form .primary { min-height: 56px !important; font-size: 20px !important; }
+.management-login .login-benefits span { font-size: 12px !important; }
+.management-login .login-shell > .logistics-security { font-size: 12px !important; }
+@media (max-width: 600px) {
+  .management-login .logistics-card h1 { font-size: 26px !important; }
+  .management-login .logistics-card > p { font-size: 15px !important; }
+  .management-login .logistics-card label { font-size: 14px !important; }
+  .management-login .logistics-card input:not([type='checkbox']) { font-size: 16px !important; }
+  .management-login .login-benefits span,
+  .management-login .login-shell > .logistics-security { font-size: 10px !important; }
+}
+.management-login .logistics-brand,
+.management-login .logistics-brand-content,
+.management-login .logistics-logo,
+.management-login .logistics-brand-title {
+  width: 100%;
+  max-width: none;
+}
+.management-login .logistics-brand-content {
+  background: #0b398d !important;
+}
+.management-login .logistics-brand-title {
+  box-sizing: border-box;
+  align-self: stretch;
+  margin: 0;
+  background: linear-gradient(110deg, #0c489f 0%, #0a337e 100%) !important;
+}
+.management-login .logistics-gov-bahia-frame {
+  background-color: #fff;
+}

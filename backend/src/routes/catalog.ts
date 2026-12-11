@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
+import type { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { db } from '../repositories/db.js';
@@ -23,6 +24,7 @@ app.get('/auth/me', async (req, res) =>
   res.json(
     publicUser(
       await db.user.findUniqueOrThrow({ where: { id: req.session.id }, include: { role: true } }),
+      req.session.portalDepartmentId,
     ),
   ),
 );
@@ -216,9 +218,44 @@ for (const [path, model, schema] of [
   ['departments', 'department', departmentSchema],
   ['assets', 'patrimony', assetSchema],
 ] as const) {
-  app.get('/' + path, async (_req, res) =>
-    res.json(await (db[model] as any).findMany({ orderBy: { name: 'asc' } })),
-  );
+  app.get('/' + path, async (req, res) => {
+    const page = req.query.page ? z.coerce.number().int().min(1).parse(req.query.page) : null;
+    const pageSize = z.coerce.number().int().min(1).max(100).default(25).parse(req.query.pageSize);
+    const q = z.string().trim().max(200).default('').parse(req.query.q);
+    const fields = path === 'assets'
+      ? ['name', 'number', 'serialNumber', 'location', 'responsible']
+      : path === 'suppliers'
+        ? ['name', 'tradeName', 'cnpj', 'email']
+        : path === 'departments'
+          ? ['name', 'acronym', 'responsible']
+          : ['name', 'description'];
+    const where: Record<string, unknown> = {
+      ...(q ? { OR: fields.map((field) => ({ [field]: { contains: q, mode: 'insensitive' } })) } : {}),
+      ...(req.query.active && path !== 'assets'
+        ? { active: z.enum(['true', 'false']).parse(req.query.active) === 'true' }
+        : {}),
+      ...(req.query.categoryId && path === 'assets'
+        ? { categoryId: z.string().uuid().parse(req.query.categoryId) }
+        : {}),
+    };
+    const allowedSort = path === 'assets'
+      ? ['name', 'number', 'acquisitionDate', 'value', 'status', 'brand', 'location', 'responsible']
+      : path === 'suppliers'
+        ? ['name', 'tradeName', 'cnpj', 'phone', 'responsible', 'active', 'createdAt']
+        : path === 'departments'
+          ? ['name', 'acronym', 'responsible', 'phone', 'active', 'createdAt']
+          : ['name', 'description', 'active', 'createdAt'];
+    const sort = z.enum(allowedSort as [string, ...string[]]).default(path === 'assets' ? 'number' : 'name').parse(req.query.sort);
+    const order = z.enum(['asc', 'desc']).default('asc').parse(req.query.order);
+    const delegate = (db[model] as any);
+    const [rows, total] = page
+      ? await Promise.all([
+          delegate.findMany({ where, include: path === 'assets' ? { category: true, department: true } : undefined, orderBy: [{ [sort]: order }, { id: 'asc' }], skip: (page - 1) * pageSize, take: pageSize }),
+          delegate.count({ where }),
+        ])
+      : [await delegate.findMany({ orderBy: { name: 'asc' } }), 0];
+    res.json(page ? { rows, total, page, pageSize } : rows);
+  });
   const roles =
     path === 'assets' ? ['ADMIN', 'MANAGER'] : path === 'categories' ? writers : ['ADMIN'];
   for (const method of ['post', 'put'] as const)
@@ -267,6 +304,8 @@ app.post('/assets/:id/transfer', allow(['ADMIN', 'MANAGER']), async (req, res) =
     .object({
       departmentId: z.string().uuid(),
       responsible: z.string().min(2),
+      responsibleRegistration: z.string().trim().max(60).default(''),
+      responsiblePhone: z.string().trim().max(60).default(''),
       notes: z.string().default(''),
     })
     .parse(req.body);
@@ -295,6 +334,9 @@ app.post('/assets/:id/transfer', allow(['ADMIN', 'MANAGER']), async (req, res) =
           departmentId: data.departmentId,
           responsible: data.responsible,
           status: 'TRANSFERRED',
+          responsibleRegistration: data.responsibleRegistration,
+          responsiblePhone: data.responsiblePhone,
+          responsiblePhoto: '',
         },
       });
       await tx.auditLog.create({
@@ -304,17 +346,24 @@ app.post('/assets/:id/transfer', allow(['ADMIN', 'MANAGER']), async (req, res) =
     }),
   );
 });
-app.get('/users', allow(['ADMIN']), async (_req, res) =>
-  res.json(
-    (
-      await db.user.findMany({
-        where: { deletedAt: null },
-        include: { role: true },
-        orderBy: { name: 'asc' },
-      })
-    ).map(publicUser),
-  ),
-);
+app.get('/users', allow(['ADMIN']), async (req, res) => {
+  const page = req.query.page ? z.coerce.number().int().min(1).parse(req.query.page) : null;
+  const pageSize = z.coerce.number().int().min(1).max(100).default(25).parse(req.query.pageSize);
+  const q = z.string().trim().max(200).default('').parse(req.query.q);
+  const active = req.query.active ? z.enum(['true', 'false']).parse(req.query.active) === 'true' : undefined;
+  const allowedSort = ['name', 'email', 'registration', 'departmentId', 'position', 'active', 'role', 'createdAt'];
+  const sort = z.enum(allowedSort as [string, ...string[]]).default('name').parse(req.query.sort);
+  const order = z.enum(['asc', 'desc']).default('asc').parse(req.query.order);
+  const where = { deletedAt: null, ...(active === undefined ? {} : { active }), ...(q ? { OR: [{ name: { contains: q, mode: 'insensitive' as const } }, { email: { contains: q, mode: 'insensitive' as const } }, { registration: { contains: q, mode: 'insensitive' as const } }] } : {}) };
+  const [users, total] = page
+    ? await Promise.all([
+        db.user.findMany({ where, include: { role: true }, orderBy: [sort === 'role' ? { role: { name: order } } : { [sort]: order } as Prisma.UserOrderByWithRelationInput, { id: 'asc' }], skip: (page - 1) * pageSize, take: pageSize }),
+        db.user.count({ where }),
+      ])
+    : ([await db.user.findMany({ where, include: { role: true }, orderBy: { name: 'asc' } }), 0] as const);
+  const rows = users.map((user) => publicUser(user));
+  res.json(page ? { rows, total, page, pageSize } : rows);
+});
 app.post('/users', allow(['ADMIN']), async (req, res) => {
   const data = userSchema.parse(req.body);
   const role = await db.role.findUniqueOrThrow({ where: { name: data.role } });
@@ -324,6 +373,11 @@ app.post('/users', allow(['ADMIN']), async (req, res) => {
         name: data.name,
         email: data.email,
         registration: data.registration,
+        phone: data.phone,
+        position: data.position,
+        photo: data.photo,
+        notes: data.notes,
+        departmentId: data.departmentId,
         passwordHash: await bcrypt.hash(data.password, 12),
         roleId: role.id,
         active: data.active,

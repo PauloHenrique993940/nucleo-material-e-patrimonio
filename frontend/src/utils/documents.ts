@@ -68,7 +68,7 @@ export async function exportDocumentPDF(template: DocumentTemplate, data: Docume
   const { jsPDF } = await import('jspdf');
   const { default: autoTable } = await import('jspdf-autotable');
   const doc = new jsPDF();
-  doc.setFillColor(65, 87, 133);
+  doc.setFillColor(0, 0, 0);
   doc.rect(0, 0, 210, 32, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
@@ -76,7 +76,7 @@ export async function exportDocumentPDF(template: DocumentTemplate, data: Docume
   doc.text('Núcleo de Material e Patrimônio', 16, 14);
   doc.setFontSize(11);
   doc.text(template.title, 16, 24);
-  doc.setDrawColor(224, 181, 59);
+  doc.setDrawColor(0, 0, 0);
   doc.setLineWidth(1);
   doc.line(0, 33, 210, 33);
   const formattedDate = data.date.split('-').reverse().join('/');
@@ -90,10 +90,10 @@ export async function exportDocumentPDF(template: DocumentTemplate, data: Docume
     startY: 41,
     body: meta,
     theme: 'grid',
-    styles: { fontSize: 9, cellPadding: 3, textColor: [40, 54, 79] },
+    styles: { fontSize: 9, cellPadding: 3, textColor: [0, 0, 0], lineColor: [0, 0, 0] },
     columnStyles: {
-      0: { fontStyle: 'bold', fillColor: [237, 243, 247] },
-      2: { fontStyle: 'bold', fillColor: [237, 243, 247] },
+      0: { fontStyle: 'bold', fillColor: [255, 255, 255], textColor: [0, 0, 0] },
+      2: { fontStyle: 'bold', fillColor: [255, 255, 255], textColor: [0, 0, 0] },
     },
     margin: { left: 16, right: 16, bottom: 20 },
   });
@@ -102,7 +102,7 @@ export async function exportDocumentPDF(template: DocumentTemplate, data: Docume
     startY: endY() + 6,
     body: [[template.statement]],
     theme: 'plain',
-    styles: { fontSize: 10, cellPadding: 2, textColor: [40, 54, 79] },
+    styles: { fontSize: 10, cellPadding: 2, textColor: [0, 0, 0] },
     margin: { left: 16, right: 16, bottom: 20 },
   });
   autoTable(doc, {
@@ -117,8 +117,8 @@ export async function exportDocumentPDF(template: DocumentTemplate, data: Docume
     ],
     body: data.items.map((item) => [item.code || '—', item.name, item.quantity, item.unit]),
     theme: 'grid',
-    headStyles: { fillColor: [65, 87, 133] },
-    styles: { fontSize: 9, cellPadding: 3 },
+    headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
+    styles: { fontSize: 9, cellPadding: 3, textColor: [0, 0, 0], lineColor: [0, 0, 0] },
     margin: { left: 16, right: 16, top: 16, bottom: 20 },
   });
   if (data.notes.trim())
@@ -127,8 +127,8 @@ export async function exportDocumentPDF(template: DocumentTemplate, data: Docume
       head: [['Finalidade / observações']],
       body: [[data.notes]],
       theme: 'grid',
-      headStyles: { fillColor: [237, 243, 247], textColor: [40, 54, 79] },
-      styles: { fontSize: 9, cellPadding: 4 },
+      headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
+      styles: { fontSize: 9, cellPadding: 4, textColor: [0, 0, 0], lineColor: [0, 0, 0] },
       margin: { left: 16, right: 16, bottom: 20 },
     });
   let signatureY = endY() + 25;
@@ -136,9 +136,9 @@ export async function exportDocumentPDF(template: DocumentTemplate, data: Docume
     doc.addPage();
     signatureY = 45;
   }
-  doc.setDrawColor(105, 115, 130);
+  doc.setDrawColor(0, 0, 0);
   doc.setLineWidth(0.3);
-  doc.setTextColor(40, 54, 79);
+  doc.setTextColor(0, 0, 0);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   template.signatures.forEach((label, index) => {
@@ -149,7 +149,7 @@ export async function exportDocumentPDF(template: DocumentTemplate, data: Docume
   for (let page = 1; page <= doc.getNumberOfPages(); page++) {
     doc.setPage(page);
     doc.setFontSize(8);
-    doc.setTextColor(100, 110, 125);
+    doc.setTextColor(0, 0, 0);
     doc.text(`SSP · Núcleo de Material e Patrimônio | ${formattedDate}`, 16, 286);
     doc.text(`${page} / ${doc.getNumberOfPages()}`, 194, 286, { align: 'right' });
   }

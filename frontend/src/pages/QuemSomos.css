@@ -126,3 +126,26 @@
   .institutional-page .institutional-intro { flex-direction: column; gap: 18px; padding: 24px; }
   .institutional-intro-icon { width: 52px; height: 52px; border-radius: 12px; }
 }
+
+.institutional-team-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.institutional-team-heading h2 { margin-bottom: 6px; }
+.institutional-team-heading p { margin: 0; font-size: 13px; color: var(--muted); }
+.institutional-server-avatar { overflow: hidden; flex-shrink: 0; }
+.institutional-server-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.institutional-server h3, .institutional-server p, .institutional-server-unit { overflow-wrap: anywhere; max-width: 100%; }
+.institutional-server .institutional-server-bio { white-space: pre-line; margin-top: 14px; font-size: 12px; line-height: 1.7; }
+.institutional-server-contact { display: grid; gap: 8px; width: 100%; margin-top: 16px; }
+.institutional-server-contact a { display: flex; justify-content: center; align-items: center; gap: 7px; min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
+.institutional-server-contact svg { flex-shrink: 0; }
+.institutional-server-edit { display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font-size: 12px; }
+.institutional-team-empty { text-align: center; color: var(--muted); }
+.institutional-team-empty h3 { color: var(--text); }
+.institutional-team-empty button { display: inline-flex; gap: 8px; margin-top: 18px; }
+.team-form-intro { margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.team-form-fields { margin: 0; padding: 0; border: 0; min-width: 0; }
+.team-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.team-form-grid label { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 13px; }
+.team-form-grid input { min-width: 0; width: 100%; }
+.team-form-bio { grid-column: 1 / -1; }
+.team-member-form .profile-photo-field { flex-wrap: wrap; }
+@media (max-width: 640px) { .team-form-grid { grid-template-columns: minmax(0, 1fr); } .institutional-team-heading > button { justify-content: center; width: 100%; } }

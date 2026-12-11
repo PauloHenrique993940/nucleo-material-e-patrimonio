@@ -3,6 +3,7 @@ import { templateDocumentHTML } from '../utils/documentEditor';
 import { useState } from 'react';
 import { FileText, FileDown, Plus, Trash2 } from 'lucide-react';
 import { Modal } from './Modal';
+import { TravelCaution } from './TravelCaution';
 import { useApp } from '../contexts/AppContext';
 import {
   documentTemplates,
@@ -48,6 +49,7 @@ export function Documents() {
     </label>
   );
   return (
+    <>
     <section className="card no-print document-library">
       <div className="document-library-heading">
         <div>
@@ -268,5 +270,7 @@ export function Documents() {
         </Modal>
       )}
     </section>
+    <TravelCaution />
+    </>
   );
 }

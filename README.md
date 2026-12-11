@@ -1,4 +1,4 @@
-# Núcleo de Material e Patrimônio
+﻿# Núcleo de Material e Patrimônio
 
 Aplicação administrativa com React, TypeScript, Vite e API Express. Dados persistidos em PostgreSQL através do Prisma.
 
@@ -26,7 +26,7 @@ Portal para controlar materiais, entradas, saídas e bens patrimoniais, com aces
 ```mermaid
 flowchart LR
   Browser["Navegador"] --> Web["React + Vite<br/>Interface na Vercel"]
-  Web -->|"/api · JSON + Bearer JWT"| API["Express + TypeScript<br/>Função Vercel"]
+  Web -->|"/api · JSON + cookie HttpOnly"| API["Express + TypeScript<br/>Função Vercel"]
   API --> Auth["Autenticação e permissões"]
   Auth --> Services["Rotas e serviços transacionais"]
   Services --> Prisma["Prisma ORM"]
@@ -150,6 +150,9 @@ Gera um dump PostgreSQL no formato custom em `backups/`, ignorado pelo Git. Requ
 - PDF/XLSX são gerados no navegador. Relatórios de estoque representam o saldo atual, sem reconstrução de inventário retroativo.
 
 ## Documentação
+
+- [Manual completo em PDF](docs/MANUAL-COMPLETO.pdf): origem, tecnologias, uso passo a passo e manutenção.
+- [Fonte editável do manual](docs/MANUAL-COMPLETO.md). Para regenerar o PDF: `node scripts/generate-manual.mjs`.
 
 - [Campos, rotas e permissões da API](docs/API.md)
 - [Arquitetura, modelo de dados e fluxos](docs/ARCHITECTURE.md)

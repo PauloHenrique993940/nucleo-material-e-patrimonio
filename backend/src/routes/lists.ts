@@ -22,6 +22,8 @@ lists.get('/movements', async (req, res) => {
     if (req.query[key]) where[key] = z.string().uuid().parse(req.query[key]);
   if (req.query.categoryId)
     where.material = { categoryId: z.string().uuid().parse(req.query.categoryId) };
+  if (req.query.responsible)
+    where.user = { name: { contains: z.string().trim().max(120).parse(req.query.responsible), mode: 'insensitive' } };
   if (req.query.from || req.query.to)
     where.date = {
       ...(req.query.from ? { gte: new Date(z.string().datetime().parse(req.query.from)) } : {}),

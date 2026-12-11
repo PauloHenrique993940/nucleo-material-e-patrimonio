@@ -4,13 +4,19 @@ export type User = {
   name: string;
   email: string;
   registration: string;
+  phone?: string;
+  position?: string;
+  departmentId?: string | null;
+  sharedPortalAccess?: boolean;
+  photo?: string;
+  notes?: string;
   role: 'ADMIN' | 'MANAGER' | 'OPERATOR' | 'VIEWER';
   active: boolean;
 };
 export type Field = {
   key: string;
   label: string;
-  type?: 'number' | 'date' | 'email' | 'password' | 'textarea' | 'select' | 'checkbox';
+  type?: 'number' | 'date' | 'email' | 'password' | 'textarea' | 'select' | 'checkbox' | 'photo';
   required?: boolean;
   options?: { value: string; label: string }[];
   source?: string;

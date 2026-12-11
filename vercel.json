@@ -10,6 +10,18 @@
       "includeFiles": "node_modules/.prisma/client/**"
     }
   },
+  "redirects": [
+    {
+      "source": "/docs",
+      "destination": "/api/docs",
+      "permanent": false
+    },
+    {
+      "source": "/openapi.json",
+      "destination": "/api/openapi.json",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api",
@@ -40,7 +52,7 @@
       ]
     },
     {
-      "source": "/:section(api|reset-password|materials|categories|suppliers|departments|assets|users|entries|exits|movements|reports|audit|settings|stock-center)/:path*",
+      "source": "/:section(api|reset-password|pedidos|material-requests|materials|categories|suppliers|departments|assets|users|entries|exits|movements|reports|audit|settings|stock-center)/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",

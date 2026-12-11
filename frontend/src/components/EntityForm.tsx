@@ -1,8 +1,10 @@
+import { categoryLabel } from '../utils/format';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { Field, Row } from '../types';
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import { PhotoInput } from './PhotoInput';
 export function EntityForm({
   fields,
   initial = {},
@@ -17,6 +19,7 @@ export function EntityForm({
   onCancel?: () => void;
 }) {
   const formId = useId();
+  const [photoBusy, setPhotoBusy] = useState(false);
   const shape: Record<string, z.ZodTypeAny> = {};
   const defaults: Record<string, unknown> = {};
   for (const f of fields) {
@@ -74,6 +77,8 @@ export function EntityForm({
   }
   const {
     register,
+    watch,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -123,7 +128,16 @@ export function EntityForm({
               </span>
             )}
           </span>
-          {f.type === 'select' ? (
+          {f.type === 'photo' ? (
+            <PhotoInput
+              label={f.label}
+              value={String(watch(f.key) || '')}
+              onProcessing={setPhotoBusy}
+              onChange={(value) =>
+                setValue(f.key, value, { shouldDirty: true, shouldValidate: true })
+              }
+            />
+          ) : f.type === 'select' ? (
             <select
               {...register(f.key)}
               aria-label={f.label}
@@ -136,7 +150,11 @@ export function EntityForm({
                 f.options ||
                 (lookups[f.source || ''] || [])
                   .filter((r) => r.active !== false || r.id === initial[f.key])
-                  .map((r) => ({ value: r.id, label: r.name || r.id }))
+                  .map((r) => ({
+                    value: r.id,
+                    label:
+                      f.source === 'categories' ? categoryLabel(r.name || r.id) : r.name || r.id,
+                  }))
               ).map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -188,7 +206,7 @@ export function EntityForm({
             Cancelar
           </button>
         )}
-        <button className="primary" disabled={isSubmitting} type="submit">
+        <button className="primary" disabled={isSubmitting || photoBusy} type="submit">
           {isSubmitting ? 'Salvando…' : 'Salvar'}
         </button>
       </div>

@@ -28,3 +28,6 @@ export const periodQuery = (from: string, to: string) => {
   if (to) p.set('to', new Date(to + 'T23:59:59.999').toISOString());
   return p.toString();
 };
+
+export const categoryLabel = (value: unknown) =>
+  String(value ?? '—').replace(/^\s*\d+(?:\.\d+)*\s*[—–-]\s*/, '');
