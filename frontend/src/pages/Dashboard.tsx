@@ -1,7 +1,6 @@
 import { CategoryDistribution } from '../components/CategoryDistribution';
 import { useDashboard } from '../hooks/useDashboard';
 import { Link } from 'react-router-dom';
-import { useApp } from '../contexts/AppContext';
 import {
   Package,
   Boxes,
@@ -11,9 +10,6 @@ import {
   ArrowUpRight,
   Wallet,
   ArrowRight,
-  ClipboardList,
-  ClipboardCheck,
-  ArrowLeftRight,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -40,7 +36,6 @@ const chartTooltipStyle = {
 };
 export function Dashboard() {
   const query = useDashboard();
-  const { user } = useApp();
   if (query.isPending) return <p role="status">Carregando visão geral…</p>;
   if (query.isError && !query.data)
     return (
@@ -61,21 +56,13 @@ export function Dashboard() {
     ['Unidades em estoque', d.cards.quantity, Boxes, 'quantity'],
     ['Valor do estoque', currency(d.cards.value), Wallet, 'value'],
   ] as const;
-  const shortcuts = [
-    ['/entries', 'Receber materiais', 'Conferir a nota e registrar a entrada.', ArrowDownLeft],
-    ['/exits', 'Separar e dar baixa', 'Registrar entrega e consumo por setor.', ArrowUpRight],
-    ['/material-requests', 'Atender requisições', 'Acompanhar solicitações dos setores.', ClipboardList],
-    ['/stock-center', 'Contar e repor', 'Inventário físico e planejamento de reposição.', ClipboardCheck],
-    ['/materials', 'Consultar posição', 'Localizar material, saldo e endereço.', Boxes],
-    ['/movements', 'Rastrear movimentações', 'Consultar o histórico de entradas e baixas.', ArrowLeftRight],
-  ] as const;
   return (
     <div className="reference-dashboard">
       <div className="page-heading dashboard-heading">
         <div>
-          <span className="eyebrow">ROTINA DO ALMOXARIFADO</span>
+          <span className="eyebrow">NÚCLEO DE MATERIAL E PATRIMÔNIO</span>
           <h1>Painel operacional</h1>
-          <p>Acompanhe saldos, recebimentos, baixas e reposições.</p>
+          <p>Acompanhe os indicadores e a movimentação do almoxarifado.</p>
         </div>
       </div>
       <div className="dashboard-summary">
@@ -90,20 +77,6 @@ export function Dashboard() {
           </Link>
         ))}
       </div>
-      <section className="dashboard-shortcuts" aria-labelledby="shortcuts-heading">
-        <h2 id="shortcuts-heading">Operações do almoxarifado</h2>
-        <div className="shortcut-grid">
-          {shortcuts
-            .filter(([path]) => !(user?.role === 'VIEWER' && ['/entries', '/exits'].includes(path)))
-            .map(([path, label, description, Icon]) => (
-              <Link className="shortcut-card" to={path} key={path}>
-                <Icon size={48} strokeWidth={1.6} aria-hidden="true" />
-                <span className="shortcut-label">{label}</span>
-                <p>{description}</p>
-              </Link>
-            ))}
-        </div>
-      </section>
       <div className="stat-grid">
         {cards.map(([label, value, Icon], i) => (
           <Link className="stat-card dashboard-card-link" key={label} to={['/materials', '/materials', '/entries', '/exits'][i]} aria-label={`Acessar ${label}`}>

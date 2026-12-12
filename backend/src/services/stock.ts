@@ -2,6 +2,7 @@
 import { nextBalance, AppError } from '../utils/stock.js';
 import { movementSchema } from '../schemas/index.js';
 import { z } from 'zod';
+import { allocateSpecificLots, allocateStockLots, receiveStockLot, refreshMaterialExpiry } from './lots.js';
 export async function move(
   data: z.infer<typeof movementSchema>,
   userId: string,
@@ -34,6 +35,31 @@ export async function move(
         reversalOfId,
       },
     });
+    if (reversalOfId) {
+      const original = await tx.stockMovement.findUnique({ where: { id: reversalOfId }, include: { lotAllocations: true } });
+      if (original?.lotAllocations.length) {
+        await allocateSpecificLots(tx, movement.id, original.lotAllocations.map((a) => ({ lotId: a.lotId, quantity: a.quantity })), data.type);
+      } else if (data.type === 'IN') {
+        await receiveStockLot(tx, { materialId: m.id, lotNumber: `ESTORNO-${movement.id}`, quantity: data.quantity, unitPrice: movement.unitPrice });
+      } else {
+        await allocateStockLots(tx, movement.id, m.id, data.quantity);
+      }
+    } else if (data.type === 'IN') {
+      if (!data.lotNumber) throw new AppError(400, 'Informe o número do lote para registrar a entrada.');
+      await receiveStockLot(tx, {
+        materialId: m.id,
+        lotNumber: data.lotNumber,
+        manufacturedAt: data.manufacturedAt,
+        expiryDate: data.lotExpiryDate,
+        quantity: data.quantity,
+        supplierId: data.supplierId,
+        unitPrice: data.unitPrice,
+        receivedAt: data.date ? new Date(data.date) : new Date(),
+      });
+    } else {
+      await allocateStockLots(tx, movement.id, m.id, data.quantity);
+    }
+    await refreshMaterialExpiry(tx, m.id);
     await tx.auditLog.create({
       data: {
         userId,

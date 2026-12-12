@@ -27,6 +27,13 @@ enum AssetStatus {
   DISPOSED
 }
 
+enum InventoryCountStatus {
+  DRAFT
+  APPROVED
+  APPLIED
+  CANCELLED
+}
+
 model Role {
   id    String   @id @default(uuid())
   name  RoleName @unique
@@ -59,6 +66,11 @@ model User {
   resetTokens        PasswordReset[]
   materialRequests   MaterialRequest[]
   requestEvents      MaterialRequestEvent[]
+  inventoryCounts    InventoryCount[]      @relation("countCreator")
+  approvedCounts     InventoryCount[]      @relation("countApprover")
+  inventoryEvents    InventoryCountEvent[]
+  travelCautions     TravelCaution[]
+  cautionEvents      TravelCautionEvent[]
 
   @@index([departmentId])
 }
@@ -85,6 +97,7 @@ model Supplier {
   active      Boolean         @default(true)
   materials   Material[]
   movements   StockMovement[]
+  stockLots   StockLot[]
 }
 
 model Department {
@@ -128,6 +141,8 @@ model Material {
   createdAt    DateTime              @default(now())
   movements    StockMovement[]
   requestItems MaterialRequestItem[]
+  inventoryCountLines InventoryCountLine[]
+  stockLots     StockLot[]
 
   @@index([deletedAt, name])
   @@index([categoryId, active])
@@ -162,6 +177,8 @@ model StockMovement {
   reversalOf      StockMovement?       @relation("reversal", fields: [reversalOfId], references: [id])
   reversal        StockMovement?       @relation("reversal")
   requestItem     MaterialRequestItem?
+  inventoryCountLine InventoryCountLine?
+  lotAllocations StockLotAllocation[]
 
   @@index([materialId, date])
   @@index([date, type])
@@ -326,4 +343,167 @@ model RateLimitBucket {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+model InventoryCount {
+  id          String                @id @default(uuid())
+  title       String                @default("")
+  status      InventoryCountStatus  @default(DRAFT)
+  createdById String
+  createdBy   User                  @relation("countCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedById String?
+  approvedBy  User?                 @relation("countApprover", fields: [approvedById], references: [id], onDelete: Restrict)
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  approvedAt  DateTime?
+  appliedAt   DateTime?
+  lines       InventoryCountLine[]
+  events      InventoryCountEvent[]
+
+  @@index([status, updatedAt])
+  @@index([createdById, createdAt])
+}
+
+model InventoryCountLine {
+  id                 String           @id @default(uuid())
+  countId            String
+  count              InventoryCount   @relation(fields: [countId], references: [id], onDelete: Cascade)
+  materialId         String
+  material           Material          @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  expectedQuantity   Int
+  countedQuantity    Int
+  countedAt          DateTime          @default(now())
+  appliedMovementId  String?           @unique
+  appliedMovement    StockMovement?    @relation(fields: [appliedMovementId], references: [id], onDelete: Restrict)
+
+  @@unique([countId, materialId])
+  @@index([materialId])
+}
+
+model InventoryCountEvent {
+  id        String               @id @default(uuid())
+  countId   String
+  count     InventoryCount       @relation(fields: [countId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  operation String
+  note      String               @default("")
+  createdAt DateTime             @default(now())
+
+  @@index([countId, createdAt])
+}
+
+model TravelCaution {
+  id            String               @id @default(uuid())
+  sourceId      String?              @unique
+  number        String
+  date          String
+  institution   String               @default("")
+  agency        String               @default("")
+  coordination  String               @default("")
+  address       String               @default("")
+  logo          String               @default("") @db.Text
+  logoWidth     String               @default("120")
+  person        String               @default("")
+  registration  String               @default("")
+  position      String               @default("")
+  department    String               @default("")
+  destination   String               @default("")
+  departure     String               @default("")
+  expectedReturn String              @default("")
+  purpose       String               @default("") @db.Text
+  notes         String               @default("") @db.Text
+  statement     String               @default("") @db.Text
+  pickupName    String               @default("")
+  pickupDate    String               @default("")
+  pickupTime    String               @default("")
+  stockDeliverer String              @default("")
+  deliveryDate  String               @default("")
+  authorizer    String               @default("")
+  authorizerRole String              @default("")
+  returner      String               @default("")
+  returnDate    String               @default("")
+  returnTime    String               @default("")
+  stockReceiver String               @default("")
+  receiveDate   String               @default("")
+  returnNotes   String               @default("") @db.Text
+  status        String               @default("Em elaboração")
+  createdById   String
+  createdBy     User                 @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  deletedAt     DateTime?
+  items         TravelCautionItem[]
+  events        TravelCautionEvent[]
+
+  @@index([deletedAt, updatedAt])
+  @@index([number])
+  @@index([person])
+}
+
+model TravelCautionItem {
+  id               String        @id @default(uuid())
+  cautionId        String
+  caution          TravelCaution @relation(fields: [cautionId], references: [id], onDelete: Cascade)
+  position         Int
+  name             String
+  quantity         String
+  unit             String        @default("UN")
+  condition        String        @default("")
+  notes            String        @default("")
+  returned         String        @default("0")
+  returnCondition  String        @default("")
+  justification    String        @default("")
+
+  @@unique([cautionId, position])
+}
+
+model TravelCautionEvent {
+  id        String        @id @default(uuid())
+  cautionId String
+  caution   TravelCaution @relation(fields: [cautionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  operation String
+  createdAt DateTime      @default(now())
+
+  @@index([cautionId, createdAt])
+}
+
+model TravelCautionSequence {
+  id    Int    @id @default(1)
+  value BigInt @default(0)
+}
+
+model StockLot {
+  id                String              @id @default(uuid())
+  materialId        String
+  material          Material            @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  lotNumber         String
+  manufacturedAt    DateTime?           @db.Date
+  expiryDate        DateTime?           @db.Date
+  receivedQuantity  Int
+  availableQuantity Int
+  supplierId        String?
+  supplier          Supplier?           @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  unitPrice         Decimal             @default(0) @db.Decimal(14, 2)
+  receivedAt        DateTime            @default(now())
+  allocations       StockLotAllocation[]
+
+  @@unique([materialId, lotNumber])
+  @@index([materialId, expiryDate, receivedAt])
+  @@index([expiryDate, availableQuantity])
+  @@index([supplierId])
+}
+
+model StockLotAllocation {
+  id         String       @id @default(uuid())
+  movementId String
+  movement  StockMovement @relation(fields: [movementId], references: [id], onDelete: Restrict)
+  lotId      String
+  lot        StockLot     @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  quantity   Int
+
+  @@unique([movementId, lotId])
+  @@index([lotId, movementId])
 }

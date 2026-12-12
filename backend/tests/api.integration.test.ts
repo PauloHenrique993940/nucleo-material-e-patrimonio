@@ -400,6 +400,59 @@ suite('API e PostgreSQL', () => {
       ).body.materials[0].id,
     ).toBe(materialId);
   });
+  it('sincroniza cautelas centrais e importa registros locais sem duplicar', async () => {
+    const sourceId = randomUUID();
+    const caution = {
+      id: sourceId,
+      number: '000041',
+      date: '2026-12-12',
+      institution: 'Instituição de teste',
+      agency: '', coordination: '', address: '', logo: '', logoWidth: '120',
+      person: 'Pessoa de teste', registration: '', position: '', department: '', destination: 'Salvador',
+      departure: '', expectedReturn: '', purpose: 'Teste de sincronização', notes: '', statement: '',
+      items: [{ name: 'Rádio', quantity: '2', unit: 'Un', condition: '', notes: '', returned: '0', returnCondition: '', justification: '' }],
+      pickupName: '', pickupDate: '', pickupTime: '', stockDeliverer: '', deliveryDate: '', authorizer: '',
+      authorizerRole: '', returner: '', returnDate: '', returnTime: '', stockReceiver: '', receiveDate: '',
+      returnNotes: '', status: 'Em elaboração',
+    };
+    const imported = await request(app).post('/api/travel-cautions/import-local').auth(token, { type: 'bearer' }).send({ items: [caution] });
+    expect(imported.status).toBe(200);
+    expect(imported.body.imported).toBe(1);
+    const again = await request(app).post('/api/travel-cautions/import-local').auth(token, { type: 'bearer' }).send({ items: [caution] });
+    expect(again.body.imported).toBe(0);
+    const list = await request(app).get('/api/travel-cautions?page=1&pageSize=10&q=Pessoa%20de%20teste').auth(token, { type: 'bearer' });
+    expect(list.status).toBe(200);
+    expect(list.body.total).toBe(1);
+    expect(list.body.rows[0].sourceId).toBe(sourceId);
+    expect(list.body.rows[0].items).toHaveLength(1);
+  });
+  it('persiste contagens compartilhadas e aplica divergências como movimentos auditados', async () => {
+    const createdMaterial = await request(app).post('/api/materials').auth(token, { type: 'bearer' }).send({
+      code: `COUNT-${suffix}`, name: 'Material de inventário', categoryId,
+    });
+    expect(createdMaterial.status).toBe(201);
+    const countMaterialId = createdMaterial.body.id as string;
+    const inbound = await request(app).post('/api/movements').auth(token, { type: 'bearer' }).send({
+      materialId: countMaterialId, type: 'IN', quantity: 10, receiver: 'Servidor de teste',
+    });
+    expect(inbound.status).toBe(201);
+    const createdCount = await request(app).post('/api/inventory-counts').auth(token, { type: 'bearer' }).send({ title: 'Contagem de integração' });
+    expect(createdCount.status).toBe(201);
+    const countId = createdCount.body.id as string;
+    const saved = await request(app).put(`/api/inventory-counts/${countId}`).auth(token, { type: 'bearer' }).send({
+      title: 'Contagem de integração', lines: [{ materialId: countMaterialId, countedQuantity: 8 }],
+    });
+    expect(saved.status).toBe(200);
+    expect(saved.body.lines[0].expectedQuantity).toBe(10);
+    expect((await request(app).post(`/api/inventory-counts/${countId}/approve`).auth(operatorToken, { type: 'bearer' })).status).toBe(403);
+    expect((await request(app).post(`/api/inventory-counts/${countId}/approve`).auth(token, { type: 'bearer' })).status).toBe(200);
+    const applied = await request(app).post(`/api/inventory-counts/${countId}/apply`).auth(token, { type: 'bearer' });
+    expect(applied.status).toBe(200);
+    expect(applied.body.adjustments).toHaveLength(1);
+    expect((await db.material.findUniqueOrThrow({ where: { id: countMaterialId } })).quantity).toBe(8);
+    expect(await db.stockMovement.count({ where: { materialId: countMaterialId, process: { contains: countId }, type: 'OUT', quantity: 2 } })).toBe(1);
+    expect(await db.auditLog.count({ where: { operation: 'APLICAÇÃO INVENTÁRIO', recordId: countId } })).toBe(1);
+  });
   it('redefine a senha uma vez e revoga a sessão anterior', async () => {
     const raw = randomBytes(32).toString('hex');
     await db.passwordReset.create({

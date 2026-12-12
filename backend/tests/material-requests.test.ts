@@ -20,6 +20,11 @@ const mocks = vi.hoisted(() => ({
   movement: vi.fn(),
   audit: vi.fn(),
   lock: vi.fn(),
+  lotUpdate: vi.fn(),
+  lotFind: vi.fn(),
+  lotAggregate: vi.fn(),
+  allocation: vi.fn(),
+  lotById: vi.fn(),
   transaction: vi.fn(),
 }));
 vi.mock('../src/repositories/db.js', () => ({
@@ -92,6 +97,11 @@ beforeEach(() => {
   mocks.create.mockResolvedValue(order);
   mocks.final.mockResolvedValue({ ...order, status: 'AUTHORIZED' });
   mocks.movement.mockResolvedValue({ id: 'movement' });
+  mocks.lotFind.mockResolvedValue([{ id: 'lot', availableQuantity: 10, expiryDate: null, receivedAt: new Date() }]);
+  mocks.lotUpdate.mockResolvedValue({});
+  mocks.lotAggregate.mockResolvedValue({ _sum: { availableQuantity: 0 } });
+  mocks.allocation.mockResolvedValue({});
+  mocks.lotById.mockResolvedValue(null);
   mocks.list.mockResolvedValue([]);
   mocks.count.mockResolvedValue(0);
   mocks.group.mockResolvedValue([]);
@@ -123,6 +133,8 @@ beforeEach(() => {
           },
           materialRequestItem: { update: mocks.updateItem },
           stockMovement: { create: mocks.movement },
+          stockLot: { findMany: mocks.lotFind, findFirst: vi.fn().mockResolvedValue(null), update: mocks.lotUpdate, aggregate: mocks.lotAggregate, findUnique: mocks.lotById },
+          stockLotAllocation: { create: mocks.allocation },
           auditLog: { create: mocks.audit },
         }),
   );

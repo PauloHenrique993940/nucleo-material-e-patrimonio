@@ -58,19 +58,19 @@ export function Login({
     setNotice('');
     try {
       if (reset) {
-        const d = await api('/auth/reset-password', 'POST', {
+        const d = await api<{ message: string }>('/auth/reset-password', 'POST', {
           password: data.password,
           token: params.get('token'),
         });
         setNotice(d.message);
       } else if (forgot) {
-        const d = await api('/auth/forgot-password', 'POST', data);
+        const d = await api<{ message: string }>('/auth/forgot-password', 'POST', data);
         setNotice(d.message);
       } else {
         await login(data.login, data.password);
         if (remember) localStorage.setItem(rememberedKey, data.login);
         else localStorage.removeItem(rememberedKey);
-        navigate(requestPortal ? '/pedidos' : '/');
+        navigate(requestPortal ? '/pedidos' : '/modulos');
       }
     } catch (e) {
       setError((e as Error).message);

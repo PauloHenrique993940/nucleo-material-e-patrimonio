@@ -14,7 +14,7 @@ export function Stock({ type }: { type: 'IN' | 'OUT' }) {
   const { toast } = useApp();
   const cache = useQueryClient();
   const [params] = useSearchParams();
-  type PendingMovement = { materialId: string; quantity: number; departmentId?: string; unitPrice: number; date?: string };
+  type PendingMovement = { materialId: string; quantity: number; departmentId?: string; unitPrice: number; date?: string; lotNumber?: string; manufacturedAt?: string | null; lotExpiryDate?: string | null };
   const [pending, setPending] = useState<PendingMovement | null>(null),
     [busy, setBusy] = useState(false),
     [barcode, setBarcode] = useState(''),
@@ -52,6 +52,9 @@ export function Stock({ type }: { type: 'IN' | 'OUT' }) {
           { key: 'supplierId', label: 'Fornecedor', type: 'select', source: 'suppliers' } as Field,
           { key: 'invoice', label: 'Nota fiscal' },
           { key: 'process', label: 'Número do processo' },
+          { key: 'lotNumber', label: 'Número do lote', required: true },
+          { key: 'manufacturedAt', label: 'Data de fabricação', type: 'date' } as Field,
+          { key: 'lotExpiryDate', label: 'Data de validade do lote', type: 'date' } as Field,
           { key: 'unitPrice', label: 'Valor unitário', type: 'number' } as Field,
           { key: 'receiver', label: 'Responsável pelo recebimento' },
         ]
@@ -207,10 +210,14 @@ export function Stock({ type }: { type: 'IN' | 'OUT' }) {
               </div>
             )}
             {type === 'IN' && (
+              <>
+              <div><dt>Lote</dt><dd>{pending.lotNumber}</dd></div>
+              <div><dt>Validade</dt><dd>{pending.lotExpiryDate || 'Desconhecida'}</dd></div>
               <div>
                 <dt>Valor total</dt>
                 <dd>{currency(pending.quantity * pending.unitPrice)}</dd>
               </div>
+              </>
             )}
           </dl>
           <p>A operação será registrada no histórico e alterará o saldo disponível.</p>

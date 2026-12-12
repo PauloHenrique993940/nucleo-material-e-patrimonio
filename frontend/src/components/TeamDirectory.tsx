@@ -146,7 +146,15 @@ export function TeamDirectory() {
   const cache = useQueryClient();
   const editable = user?.role === 'ADMIN' || user?.role === 'MANAGER';
   const [editor, setEditor] = useState<Member | null | undefined>(undefined);
-  const query = useQuery({ queryKey: ['team-members'], queryFn: () => api<Member[]>('/team') });
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const params = new URLSearchParams({ page: String(page), pageSize: '12', q: search });
+  const query = useQuery<{ rows: Member[]; total: number }>({
+    queryKey: ['team-members', params.toString()],
+    queryFn: () => api('/team?' + params),
+  });
+  const members = query.data?.rows || [];
+  const totalPages = Math.max(1, Math.ceil((query.data?.total || 0) / 12));
   return (
     <section className="institutional-team" aria-labelledby="equipe-titulo">
       <div className="institutional-team-heading">
@@ -162,6 +170,9 @@ export function TeamDirectory() {
           </button>
         )}
       </div>
+      <div className="filters">
+        <input aria-label="Buscar servidor da equipe" placeholder="Buscar por nome, cargo ou unidade" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+      </div>
       {query.isPending ? (
         <p role="status">Carregando equipe…</p>
       ) : query.isError ? (
@@ -171,9 +182,9 @@ export function TeamDirectory() {
             Tentar novamente
           </button>
         </div>
-      ) : query.data.length ? (
+      ) : members.length ? (
         <ul className="institutional-team-grid">
-          {query.data.map((member) => (
+          {members.map((member) => (
             <li key={member.id} className="institutional-server">
               <div className="institutional-server-avatar">
                 {member.photo ? (
@@ -234,6 +245,13 @@ export function TeamDirectory() {
               Cadastrar primeiro servidor
             </button>
           )}
+        </div>
+      )}
+      {!query.isPending && !query.isError && !!query.data?.total && (
+        <div className="pagination">
+          <span>{query.data.total} servidores · Página {Math.min(page, totalPages)} de {totalPages}</span>
+          <button disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Anterior</button>
+          <button disabled={page >= totalPages} onClick={() => setPage((current) => current + 1)}>Próxima</button>
         </div>
       )}
       {editor !== undefined && (

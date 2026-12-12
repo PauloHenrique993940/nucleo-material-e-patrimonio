@@ -1,9 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 
-const { findMany, login } = vi.hoisted(() => ({ findMany: vi.fn(), login: vi.fn() }));
-vi.mock('../src/repositories/db.js', () => ({ db: { material: { findMany } } }));
+const { findMany, login, queryRaw, executeRaw, rateCounts } = vi.hoisted(() => ({
+  findMany: vi.fn(), login: vi.fn(), queryRaw: vi.fn(), executeRaw: vi.fn(), rateCounts: new Map<string, number>(),
+}));
+vi.mock('../src/repositories/db.js', () => ({
+  db: { material: { findMany }, $queryRaw: queryRaw, $executeRaw: executeRaw },
+}));
 vi.mock('../src/controllers/auth.js', () => ({ login }));
 vi.mock('../src/routes/recovery.js', () => ({ recovery: express.Router() }));
 import { auth } from '../src/routes/auth.js';
@@ -15,6 +19,15 @@ describe('Proteção de login e alertas', () => {
   app.use(express.json());
   app.use('/auth', auth);
   app.use(insights);
+  beforeEach(() => {
+    rateCounts.clear();
+    queryRaw.mockImplementation(async (_strings: TemplateStringsArray, digest: string) => {
+      const count = (rateCounts.get(digest) || 0) + 1;
+      rateCounts.set(digest, count);
+      return [{ count, resetAt: new Date(Date.now() + 15 * 60 * 1000) }];
+    });
+    executeRaw.mockResolvedValue(0);
+  });
   login.mockImplementation((_req, res) => res.status(401).json({ message: 'Inválido' }));
 
   it('bloqueia tentativas repetidas do mesmo IP', async () => {

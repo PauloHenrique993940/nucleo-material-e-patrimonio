@@ -14,10 +14,14 @@ export function Audit() {
   const admin = user?.role === 'ADMIN';
   const [q, setQ] = useState(''),
     [page, setPage] = useState(1);
-  const query = useQuery<Row[]>({ queryKey: ['audit'], queryFn: () => api('/audit') });
-  const rows = (query.data || []).filter((r) =>
-    JSON.stringify(r).toLowerCase().includes(q.toLowerCase()),
-  );
+  const params = new URLSearchParams({ page: String(page), pageSize: '25', q });
+  const query = useQuery<{ rows: Row[]; total: number; page: number; pageSize: number }>({
+    queryKey: ['audit', params.toString()],
+    queryFn: () => api('/audit?' + params),
+  });
+  const rows = query.data?.rows || [];
+  const total = query.data?.total || 0;
+  const pages = Math.max(1, Math.ceil(total / 25));
   return (
     <>
       <div className="page-heading">
@@ -29,7 +33,7 @@ export function Audit() {
         {admin && (
           <button
             className="danger"
-            disabled={query.isPending || query.isError || !query.data?.length || busy}
+            disabled={query.isPending || query.isError || !total || busy}
             onClick={() => {
               setRemoval('all');
               setConfirmation('');
@@ -51,7 +55,7 @@ export function Audit() {
               setPage(1);
             }}
           />
-          <span>Últimos 1.000 registros</span>
+          <span>{total} registros</span>
         </div>
         {query.isPending ? (
           <p role="status" className="empty">
@@ -74,7 +78,7 @@ export function Audit() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.slice((page - 1) * 20, page * 20).map((r) => (
+                  {rows.map((r) => (
                     <tr key={r.id}>
                       <td>{date(r.date)}</td>
                       <td>{r.user.name}</td>
@@ -109,12 +113,12 @@ export function Audit() {
             </div>
             <div className="pagination">
               <span>
-                {rows.length} registros · Página {page}
+                Página {Math.min(page, pages)} de {pages}
               </span>
-              <button disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+              <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
                 Anterior
               </button>
-              <button disabled={page * 20 >= rows.length} onClick={() => setPage((p) => p + 1)}>
+              <button disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
                 Próxima
               </button>
             </div>

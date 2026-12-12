@@ -8,11 +8,12 @@ import {
   Copy,
   Search,
   X,
-  Pencil,
-  History,
-  ArrowLeftRight,
-  Barcode,
   QrCode,
+  FileSearch,
+  SquarePen,
+  ArrowLeftRight,
+  Tags,
+  ScanQrCode,
   Trash2,
   ArrowUpDown,
 } from 'lucide-react';
@@ -421,7 +422,7 @@ export function Entities({ kind }: { kind: string }) {
                             title="Consultar detalhes"
                             onClick={() => setDetail(r)}
                           >
-                            <History size={17} />
+                            <FileSearch size={17} />
                           </button>
                           {writable && (
                             <button
@@ -430,7 +431,7 @@ export function Entities({ kind }: { kind: string }) {
                               title="Editar cadastro"
                               onClick={() => setEditor(r)}
                             >
-                              <Pencil size={17} />
+                              <SquarePen size={17} />
                             </button>
                           )}
                           {kind === 'assets' && writable && (
@@ -450,7 +451,7 @@ export function Entities({ kind }: { kind: string }) {
                               title="Gerar QR Code"
                               onClick={() => setQr(r)}
                             >
-                              <QrCode size={17} />
+                              <ScanQrCode size={17} />
                             </button>
                           )}
                           {kind === 'materials' && (
@@ -460,7 +461,7 @@ export function Entities({ kind }: { kind: string }) {
                               aria-label={`Código de barras de ${r.name}`}
                               onClick={() => setBarcode(r)}
                             >
-                              <Barcode size={17} />
+                              <Tags size={17} />
                             </button>
                           )}
                           {['materials', 'users', 'categories'].includes(kind) &&

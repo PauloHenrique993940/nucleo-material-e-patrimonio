@@ -1,0 +1,13 @@
+/* The global input rule gives every input a 42px minimum height. Keep the
+   remember-me checkbox at its intended compact size inside the login form. */
+.logistics-login .logistics-options .logistics-remember input[type='checkbox'] {
+  display: inline-block;
+  flex: 0 0 18px;
+  width: 18px !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  vertical-align: middle;
+}

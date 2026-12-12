@@ -24,8 +24,22 @@ export const teamMemberSchema = z
     photo: photoSchema,
   })
   .strict();
-team.get('/team', async (_req, res) => {
-  res.json(await db.teamMember.findMany({ orderBy: [{ name: 'asc' }, { id: 'asc' }] }));
+team.get('/team', async (req, res) => {
+  const page = z.coerce.number().int().min(1).default(1).parse(req.query.page);
+  const pageSize = z.coerce.number().int().min(1).max(100).default(20).parse(req.query.pageSize);
+  const q = z.string().trim().max(200).default('').parse(req.query.q);
+  const where = q ? {
+    OR: [
+      { name: { contains: q, mode: 'insensitive' as const } },
+      { position: { contains: q, mode: 'insensitive' as const } },
+      { unit: { contains: q, mode: 'insensitive' as const } },
+    ],
+  } : {};
+  const [rows, total] = await Promise.all([
+    db.teamMember.findMany({ where, orderBy: [{ name: 'asc' }, { id: 'asc' }], skip: (page - 1) * pageSize, take: pageSize }),
+    db.teamMember.count({ where }),
+  ]);
+  res.json({ rows, total, page, pageSize });
 });
 team.post('/team', allow(['ADMIN', 'MANAGER']), async (req, res) => {
   const data = teamMemberSchema.parse(req.body);

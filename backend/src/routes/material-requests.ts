@@ -4,6 +4,7 @@ import { Prisma, MaterialRequestStatus } from '@prisma/client';
 import { z } from 'zod';
 import { db } from '../repositories/db.js';
 import { AppError, nextBalance } from '../utils/stock.js';
+import { allocateStockLots, refreshMaterialExpiry } from '../services/lots.js';
 
 export const materialRequests = Router();
 const staffRoles = ['ADMIN', 'MANAGER'];
@@ -435,6 +436,8 @@ materialRequests.post('/material-requests/:id/actions', async (req, res) => {
               notes: `Baixa automática na autorização do pedido PED-${order.number}.`,
             },
           });
+          await allocateStockLots(tx, movement.id, material.id, approvedQuantity);
+          await refreshMaterialExpiry(tx, material.id);
           await tx.materialRequestItem.update({
             where: { id: item.id },
             data: { movementId: movement.id, approvedQuantity },

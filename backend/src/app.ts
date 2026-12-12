@@ -17,6 +17,8 @@ import { authenticate } from './middlewares/auth.js';
 import { errorHandler } from './middlewares/errors.js';
 import { AppError } from './utils/stock.js';
 import { persistentRateLimit } from './middlewares/persistent-rate-limit.js';
+import { travelCautions } from './routes/travel-cautions.js';
+import { inventoryCounts } from './routes/inventory-counts.js';
 export const app = express();
 app.disable('x-powered-by');
 app.use((req, res, next) => {
@@ -133,6 +135,6 @@ app.use(
   swaggerUi.setup(openapi),
 );
 app.use('/api/auth', auth);
-app.use('/api', authenticate, materialRequests, team, insights, administration, lists, catalog);
+app.use('/api', authenticate, materialRequests, team, travelCautions, inventoryCounts, insights, administration, lists, catalog);
 app.use((_req, _res, next) => next(new AppError(404, 'Rota não encontrada.')));
 app.use(errorHandler);

@@ -7,6 +7,7 @@ import { AppProvider, useApp } from './contexts/AppContext';
 import { Layout } from './layouts/Layout';
 import { Login } from './pages/Login';
 const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const ModulePortal = lazy(() => import('./pages/ModulePortal').then((m) => ({ default: m.ModulePortal })));
 const Entities = lazy(() => import('./pages/Entities').then((m) => ({ default: m.Entities })));
 const Stock = lazy(() => import('./pages/Stock').then((m) => ({ default: m.Stock })));
 const StockCenter = lazy(() =>
@@ -31,6 +32,8 @@ import './appearance.css';
 import './stockroom.css';
 import './ssp-design.css';
 import './redesign.css';
+import './readability.css';
+import './login-fix.css';
 import { initializeAppearance } from './components/Appearance';
 initializeAppearance();
 function ScopedApp() {
@@ -101,12 +104,11 @@ function App() {
           element={user ? <RequestPortal /> : <Navigate to="/pedidos/login" replace />}
         />
         <Route path="/reset-password" element={<Login reset />} />
-        <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
+        <Route path="/login" element={user ? <Navigate to="/modulos" replace /> : <Login />} />
         <Route element={user ? <Layout /> : <Navigate to="/login" replace />}>
-          <Route
-            index
-            element={user?.role === 'VIEWER' ? <Navigate to="/pedidos" replace /> : <Dashboard />}
-          />
+          <Route index element={<Navigate to="/modulos" replace />} />
+          <Route path="modulos" element={<ModulePortal />} />
+          <Route path="dashboard" element={user?.role === 'VIEWER' ? <Navigate to="/modulos" replace /> : <Dashboard />} />
           {['materials', 'categories', 'suppliers', 'departments', 'assets', 'users'].map(
             (kind) => (
               <Route
@@ -146,7 +148,7 @@ function App() {
           <Route path="settings" element={<Settings />} />
           <Route path="quem-somos" element={<QuemSomos />} />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/modulos" replace />} />
       </Routes>
     </Suspense>
   );

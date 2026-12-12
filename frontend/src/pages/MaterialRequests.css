@@ -404,6 +404,29 @@
   align-items: center;
   gap: 8px;
 }
+.app-shell .request-row-actions .request-view-button,
+.app-shell .request-row-actions .request-delete-button {
+  display: inline-grid;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--primary);
+}
+.app-shell .request-row-actions .request-view-button:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--soft);
+}
+.app-shell .request-row-actions .request-view-button:focus-visible,
+.app-shell .request-row-actions .request-delete-button:focus-visible {
+  outline: 3px solid #e3a827;
+  outline-offset: 2px;
+}
 .app-shell .request-row-actions > button {
   border-radius: 9px;
   white-space: nowrap;

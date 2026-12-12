@@ -22,6 +22,7 @@ import {
   Truck,
   Clock,
   RefreshCw,
+  Eye,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useApp } from '../contexts/AppContext';
@@ -329,7 +330,7 @@ export function MaterialRequests({
                     <th>Materiais</th>
                     <th>Status</th>
                     <th>Enviado em</th>
-                    <th>Detalhes</th>
+                    <th>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -350,6 +351,10 @@ export function MaterialRequests({
                       <td>
                         <div className="request-row-actions">
                           <button
+                            type="button"
+                            className="request-view-button"
+                            aria-label={`Ver pedido ${numberLabel(r.number)}`}
+                            title={`Ver pedido ${numberLabel(r.number)}`}
                             onClick={() => {
                               setDeleteConfirm(false);
                               setDeleteNumber('');
@@ -358,7 +363,7 @@ export function MaterialRequests({
                               setNote('');
                             }}
                           >
-                            Ver pedido
+                            <Eye size={18} aria-hidden="true" />
                           </button>
                           {(staff || receivingDepartmentId === r.department.id) && (
                             <button

@@ -1,6 +1,6 @@
 import { RequestNotifications } from '../components/RequestNotifications';
 import { useState, useEffect, useRef } from 'react';
-import { NavLink, Outlet, Link } from 'react-router-dom';
+import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   RefreshCw,
@@ -21,15 +21,13 @@ import {
   Search,
   Bell,
   LogOut,
-  Menu,
   Sun,
   Moon,
-  X,
   Cloud,
+  X,
   ClipboardCheck,
   ClipboardList,
-  PanelLeftClose,
-  PanelLeftOpen,
+  ChevronDown,
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { api } from '../services/api';
@@ -37,7 +35,8 @@ import { roles } from '../utils/format';
 import { useDebounce } from '../hooks/useDebounce';
 import { useStockAlerts } from '../hooks/useStockAlerts';
 const links = [
-  ['/', 'Painel operacional', LayoutDashboard],
+  ['/modulos', 'Módulos do sistema', LayoutDashboard],
+  ['/dashboard', 'Painel operacional', LayoutDashboard],
   ['/materials', 'Catálogo de materiais', Package],
   ['/material-requests', 'Requisições', ClipboardList],
   ['/stock-center', 'Inventário e reposição', ClipboardCheck],
@@ -53,14 +52,36 @@ const links = [
   ['/audit', 'Auditoria', ShieldCheck],
   ['/settings', 'Configurações', Settings],
   ['/quem-somos', 'Quem somos', Info],
+  ['/pedidos', 'Portal das coordenações', ClipboardList],
+] as const;
+const linkGroups = [
+  {
+    label: 'Operação de estoque',
+    icon: 'warehouse',
+    paths: ['/modulos', '/dashboard', '/material-requests', '/stock-center', '/entries', '/exits', '/movements'],
+  },
+  {
+    label: 'Cadastros',
+    icon: 'materials',
+    paths: ['/materials', '/categories', '/suppliers', '/departments', '/assets'],
+  },
+  {
+    label: 'Gestão e administração',
+    icon: 'settings',
+    paths: ['/reports', '/users', '/audit', '/settings', '/quem-somos'],
+  },
+  { label: 'Portais', icon: 'portal', paths: ['/pedidos'] },
 ] as const;
 export function Layout() {
+  const location = useLocation();
+  const activeGroup =
+    linkGroups.find((group) => (group.paths as readonly string[]).includes(location.pathname))?.label ||
+    linkGroups[0].label;
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(activeGroup);
   const cache = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
-  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 900px)').matches);
-  const menuRef = useRef<HTMLButtonElement>(null);
-  const sidebarRef = useRef<HTMLElement>(null);
-  const wasOpen = useRef(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
   const { user, logout, dark, toggleTheme, toast } = useApp();
   async function signOut() {
     try {
@@ -72,24 +93,30 @@ export function Layout() {
     }
   }
   const [open, setOpen] = useState(false),
-    [collapsed, setCollapsed] = useState(false),
     [q, setQ] = useState(''),
     [notifications, setNotifications] = useState(false);
   const debounced = useDebounce(q);
+  useEffect(() => setExpandedGroup(activeGroup), [activeGroup]);
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 900px)');
-    const change = () => setMobile(media.matches);
-    media.addEventListener('change', change);
-    return () => media.removeEventListener('change', change);
-  }, []);
-  useEffect(() => {
-    if (mobile) {
-      if (open) sidebarRef.current?.querySelector<HTMLElement>('a')?.focus();
-      else if (wasOpen.current) menuRef.current?.focus();
-    }
-    wasOpen.current = open;
-  }, [mobile, open]);
-  const closeMenu = () => setOpen(false);
+    if (!open) return;
+    menuPanelRef.current?.querySelector<HTMLElement>('.portal-nav-panel:not([hidden]) a')?.focus();
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!menuPanelRef.current?.contains(target) && !menuButtonRef.current?.contains(target))
+        setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
   type SearchItem = { id: string; name: string; code?: string; number?: string };
   type SearchResults = Record<'materials' | 'assets' | 'suppliers' | 'departments', SearchItem[]>;
   const search = useQuery<SearchResults>({
@@ -112,135 +139,29 @@ export function Layout() {
     ([path]) =>
       !(['/users', '/audit'].includes(path) && user?.role !== 'ADMIN') &&
       !(path === '/reports' && user?.role === 'OPERATOR') &&
-      !(['/entries', '/exits'].includes(path) && user?.role === 'VIEWER'),
+      !(['/entries', '/exits', '/dashboard', '/material-requests'].includes(path) && user?.role === 'VIEWER'),
   );
   return (
-    <div className={`app-shell${collapsed && !mobile ? ' sidebar-collapsed' : ''}`}>
+    <div className="app-shell">
       <a href="#main" className="skip-link">
-        Ir para o conteúdo
+        Ir para o conteudo
       </a>
-      {open && <button className="sidebar-backdrop" aria-label="Fechar menu" onClick={closeMenu} />}
-      <aside
-        ref={sidebarRef}
-        id="navigation-sidebar"
-        className={`sidebar ${open ? 'open' : ''}`}
-
-        role={mobile && open ? 'dialog' : undefined}
-        aria-modal={mobile && open ? true : undefined}
-        aria-label={mobile && open ? 'Navegação' : undefined}
-        onKeyDown={(e) => {
-          if (!mobile || !open) return;
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            closeMenu();
-          }
-          if (e.key === 'Tab') {
-            const items = sidebarRef.current!.querySelectorAll<HTMLElement>('a,button');
-            const first = items[0],
-              last = items[items.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
-              e.preventDefault();
-              last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-              e.preventDefault();
-              first.focus();
-            }
-          }
-        }}
-      >
-        <Link
-          className="brand sidebar-brand-logo"
-          to="/"
-          aria-label="Núcleo de Material e Patrimônio — início"
-        >
-          <img
-            className="sidebar-stelecom-logo"
-            src="/stelecom-logo.png"
-            alt="STELECOM"
-            width={104}
-            height={90}
-          />
-          <div>
-            Núcleo<small>SSP · MATERIAL E PATRIMÔNIO</small>
-          </div>
-        </Link>
-        <span className="nav-label">ÁREA DE TRABALHO</span>
-        <nav aria-label="Menu principal">
-          {allowed.map(([path, label, Icon]) => (
-            <NavLink
-              key={path}
-              to={path}
-              end={path === '/'}
-              onClick={closeMenu}
-              aria-label={label}
-              title={label}
-            >
-              <Icon size={19} />
-              <span>{label}</span>
-              {path === '/material-requests' && requestCount > 0 && (
-                <span
-                  className="request-nav-count"
-                  aria-label={`${requestCount} pedidos aguardando acompanhamento`}
-                >
-                  {requestCount}
-                </span>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <Link to="/settings#meu-perfil" aria-label="Editar meu perfil" className="avatar">
-            {user?.photo ? (
-              <img className="user-avatar-photo" src={user.photo} alt="" />
-            ) : (
-              user?.name.slice(0, 2).toUpperCase()
-            )}
-          </Link>
-          <div>
-            {user?.name}
-            <small>{roles[user?.role || '']}</small>
-          </div>
-          <button aria-label="Sair" onClick={() => void signOut()}>
-            <LogOut size={18} />
-          </button>
-        </div>
-      </aside>
-      <div className="workspace" inert={mobile && open}>
+      <div className="workspace">
         <div className="workspace-institutional-bar">
           <span>
-            <ShieldCheck size={13} /> PORTAL ADMINISTRATIVO
+            <ShieldCheck size={13} /> SISTEMA DE ALMOXARIFADO
           </span>
           <span>SSP · Núcleo de Material e Patrimônio</span>
         </div>
         <header className="topbar">
-          <button
-            ref={menuRef}
-            className="mobile-menu"
-            onClick={() => setOpen(true)}
-            aria-label="Abrir menu"
-            aria-expanded={open}
-            aria-controls="navigation-sidebar"
-          >
-            <Menu />
-          </button>
-          {!mobile && (
-            <button
-              className="sidebar-toggle"
-              onClick={() => setCollapsed((value) => !value)}
-              aria-label={collapsed ? 'Expandir navegação' : 'Recolher navegação'}
-              title={collapsed ? 'Expandir navegação' : 'Recolher navegação'}
-            >
-              {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
-            </button>
-          )}
-          <Link className="header-brand" to="/" aria-label="Núcleo — início">
+          <Link className="header-brand" to="/modulos" aria-label="Sistema de Almoxarifado — início">
             <Cloud size={27} aria-hidden="true" />
             <strong>
-              Núcleo <span>Material e Patrimônio</span>
+              Almoxarifado <span>Núcleo de Material e Patrimônio</span>
             </strong>
           </Link>
           <div className="global-search">
-            <Search size={18} />
+            <Search size={18} aria-hidden="true" />
             <input
               placeholder="Pesquisar no Núcleo…"
               aria-label="Busca global"
@@ -302,7 +223,7 @@ export function Layout() {
                 }
               }}
             >
-              <RefreshCw size={20} className={refreshing ? 'refresh-spinning' : ''} />
+              <RefreshCw size={20} className={refreshing ? 'refresh-spinning' : ''} aria-hidden="true" />
             </button>
             <button
               onClick={toggleTheme}
@@ -348,13 +269,68 @@ export function Layout() {
                 </div>
               )}
             </div>
-            <span className="user-label">
-              {user?.name}
-              <small>{roles[user?.role || '']}</small>
-            </span>
+            <Link className="user-label" to="/settings#meu-perfil" aria-label={`Perfil de ${user?.name || 'usuário'}`}>
+              <span className={`header-user-avatar${user?.photo ? '' : ' module-icon-users'}`} aria-hidden="true">
+                {user?.photo ? <img src={user.photo} alt="" /> : null}
+              </span>
+              <span className="header-user-copy">
+                {user?.name}
+                <small>{roles[user?.role || '']}</small>
+              </span>
+            </Link>
+            <button aria-label="Sair" title="Sair" onClick={() => void signOut()}>
+              <LogOut size={19} aria-hidden="true" />
+            </button>
           </div>
         </header>
+        <nav className="portal-navigation" aria-label="Áreas do almoxarifado" ref={menuPanelRef}>
+          {linkGroups.map((group, index) => {
+            const groupLinks = allowed.filter(([path]) =>
+              (group.paths as readonly string[]).includes(path),
+            );
+            if (!groupLinks.length) return null;
+            const expanded = open && expandedGroup === group.label;
+            const groupId = `portal-group-${index}`;
+            return (
+              <div className="portal-nav-group" key={group.label}>
+                <button
+                  ref={expanded ? menuButtonRef : undefined}
+                  type="button"
+                  className={`portal-nav-trigger${activeGroup === group.label ? ' is-current' : ''}`}
+                  aria-expanded={expanded}
+                  aria-controls={groupId}
+                  onClick={() => {
+                    setExpandedGroup(group.label);
+                    setOpen((value) => !(value && expandedGroup === group.label));
+                  }}
+                >
+                  <span className={`portal-nav-icon module-icon-${group.icon}`} aria-hidden="true" />
+                  <span>{group.label}</span>
+                  <ChevronDown size={15} aria-hidden="true" />
+                </button>
+                <div className="portal-nav-panel" id={groupId} hidden={!expanded}>
+                  {groupLinks.map(([path, label, Icon]) => (
+                    <NavLink key={path} to={path} end onClick={() => setOpen(false)}>
+                      <Icon size={18} aria-hidden="true" />
+                      <span>{label}</span>
+                      {path === '/material-requests' && requestCount > 0 && (
+                        <span className="request-nav-count">{requestCount}</span>
+                      )}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </nav>
         <main id="main" className="page-content">
+          <nav className="breadcrumbs" aria-label="Localização atual">
+            <Link to="/modulos">Almoxarifado</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">
+              {links.find(([path]) => path === location.pathname)?.[1] || 'Módulos do sistema'}
+            </span>
+          </nav>
           <Outlet />
         </main>
         <footer className="app-footer">

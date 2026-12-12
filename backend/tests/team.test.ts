@@ -8,9 +8,10 @@ const mocks = vi.hoisted(() => ({
   find: vi.fn(),
   audit: vi.fn(),
   transaction: vi.fn(),
+  count: vi.fn(),
 }));
 vi.mock('../src/repositories/db.js', () => ({
-  db: { teamMember: { findMany: mocks.list }, $transaction: mocks.transaction },
+  db: { teamMember: { findMany: mocks.list, count: mocks.count }, $transaction: mocks.transaction },
 }));
 import { team } from '../src/routes/team.js';
 import { errorHandler } from '../src/middlewares/errors.js';
@@ -42,6 +43,7 @@ beforeEach(() => {
     }),
   );
   mocks.list.mockResolvedValue([]);
+  mocks.count.mockResolvedValue(0);
   mocks.create.mockResolvedValue({ id, ...member });
   mocks.update.mockResolvedValue({ id, ...member });
   mocks.find.mockResolvedValue({ id, ...member });
@@ -50,6 +52,14 @@ beforeEach(() => {
 describe('servidores da equipe', () => {
   it('permite consultar a equipe ao perfil de leitura', async () => {
     expect((await request(app).get('/team').set('x-test-role', 'VIEWER')).status).toBe(200);
+  });
+  it('filtra e pagina a equipe no banco', async () => {
+    mocks.list.mockResolvedValue([{ id, ...member }]);
+    mocks.count.mockResolvedValue(25);
+    const response = await request(app).get('/team?page=2&pageSize=12&q=servidor');
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ total: 25, page: 2, pageSize: 12, rows: [{ id }] });
+    expect(mocks.list).toHaveBeenCalledWith(expect.objectContaining({ skip: 12, take: 12, where: expect.objectContaining({ OR: expect.any(Array) }) }));
   });
   it.each(['VIEWER', 'OPERATOR'])('impede cadastro e edicao por %s', async (role) => {
     for (const method of ['post', 'put'] as const)

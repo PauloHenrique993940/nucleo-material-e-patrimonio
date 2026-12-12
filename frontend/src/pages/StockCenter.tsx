@@ -1,6 +1,6 @@
 import { categoryLabel } from '../utils/format';
-import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ClipboardCheck, Download, RefreshCw } from 'lucide-react';
 import { api } from '../services/api';
@@ -19,6 +19,8 @@ const tabs = {
   expiry: 'Validades',
 } as const;
 type Tab = keyof typeof tabs;
+type CountSummary = { id: string; title: string; status: 'DRAFT' | 'APPROVED' | 'APPLIED' | 'CANCELLED'; createdBy: { id: string; name: string }; _count: { lines: number } };
+type CountDetail = CountSummary & { lines: { materialId: string; expectedQuantity: number; countedQuantity: number; countedAt: string }[] };
 const planFor = (row: Row) =>
   replenishment({
     quantity: Number(row.quantity),
@@ -31,19 +33,23 @@ export function StockCenter() {
   const { user, toast } = useApp();
   // Remount the draft when a different user starts a session.
   return (
-    <StockCenterContent key={user!.id} userId={user!.id} userName={user!.name} toast={toast} />
+      <StockCenterContent key={user!.id} userId={user!.id} userName={user!.name} userRole={user!.role} toast={toast} />
   );
 }
 function StockCenterContent({
   userId,
   userName,
+  userRole,
   toast,
 }: {
   userId: string;
   userName: string;
+  userRole: string;
   toast: (text: string, error?: boolean) => void;
 }) {
   const storageKey = 'nucleo-inventory-v1-' + userId;
+  const migratedKey = 'nucleo-inventory-central-v1-' + userId;
+  const cache = useQueryClient();
   const [counts, setCounts] = useState<Record<string, Count>>(() => {
     try {
       return readCounts(localStorage.getItem(storageKey));
@@ -60,11 +66,77 @@ function StockCenterContent({
   const [exporting, setExporting] = useState(false);
   const [clear, setClear] = useState(false);
   const [saved, setSaved] = useState(true);
+  const [countSessionId, setCountSessionId] = useState('');
+  const [countTitle, setCountTitle] = useState('');
+  const [countReady, setCountReady] = useState(false);
+  const [countStatus, setCountStatus] = useState<CountSummary['status']>('DRAFT');
+  const [countSyncError, setCountSyncError] = useState('');
+  const [busyCountAction, setBusyCountAction] = useState(false);
+  const initializingCount = useRef(false);
+  const canApproveCount = ['ADMIN', 'MANAGER'].includes(userRole);
+  const canCount = userRole !== 'VIEWER';
+  const countsList = useQuery<{ rows: CountSummary[]; total: number }>({
+    queryKey: ['inventory-counts'],
+    queryFn: () => api('/inventory-counts?page=1&pageSize=100'),
+  });
+  const countDetail = useQuery<CountDetail>({
+    queryKey: ['inventory-count', countSessionId],
+    queryFn: () => api(`/inventory-counts/${countSessionId}`),
+    enabled: !!countSessionId,
+  });
   const query = useQuery<Row[]>({
     queryKey: ['stock-center-materials'],
     queryFn: () => api('/materials'),
     refetchOnWindowFocus: false,
   });
+  useEffect(() => {
+    if (countsList.isPending || countsList.isError || initializingCount.current) return;
+    if (countSessionId) return;
+    if (localStorage.getItem(migratedKey) !== 'true') {
+      const legacy = readCounts(localStorage.getItem(storageKey));
+      const legacyLines = Object.entries(legacy).map(([materialId, count]) => ({ materialId, countedQuantity: count.quantity, countedAt: count.at }));
+      if (legacyLines.length) {
+        initializingCount.current = true;
+        void (async () => {
+          const title = 'Contagem migrada deste dispositivo';
+          const created = await api<{ id: string }>('/inventory-counts', 'POST', { title });
+          await api(`/inventory-counts/${created.id}`, 'PUT', { title, lines: legacyLines });
+          localStorage.setItem(migratedKey, 'true');
+          setCountSessionId(created.id);
+          setCountTitle(title);
+          setCountStatus('DRAFT');
+          setCountReady(false);
+          await cache.invalidateQueries({ queryKey: ['inventory-counts'] });
+        })().catch((error) => setCountSyncError((error as Error).message)).finally(() => {
+          initializingCount.current = false;
+        });
+        return;
+      }
+      localStorage.setItem(migratedKey, 'true');
+    }
+    const remoteDraft = countsList.data?.rows.find((count) => count.status === 'DRAFT');
+    const remoteApproved = canApproveCount ? countsList.data?.rows.find((count) => count.status === 'APPROVED') : undefined;
+    const selected = remoteDraft || remoteApproved;
+    if (selected) {
+      setCountSessionId(selected.id);
+      setCountTitle(selected.title);
+      setCountStatus(selected.status);
+      setCountReady(false);
+      return;
+    }
+    setCountReady(true);
+  }, [cache, canApproveCount, countSessionId, countsList.data, countsList.isError, countsList.isPending, migratedKey, storageKey]);
+  useEffect(() => {
+    if (!countSessionId || !countDetail.data || countDetail.data.id !== countSessionId) return;
+    setCountTitle(countDetail.data.title);
+    setCountStatus(countDetail.data.status);
+    setCounts(Object.fromEntries(countDetail.data.lines.map((line) => [line.materialId, {
+      quantity: line.countedQuantity,
+      expected: line.expectedQuantity,
+      at: line.countedAt,
+    }])));
+    setCountReady(true);
+  }, [countDetail.data, countSessionId]);
   useEffect(() => {
     try {
       localStorage.setItem(storageKey, JSON.stringify(counts));
@@ -73,6 +145,23 @@ function StockCenterContent({
       setSaved(false);
     }
   }, [counts, storageKey]);
+  useEffect(() => {
+    if (!countReady || !countSessionId || countStatus !== 'DRAFT') return;
+    const timer = window.setTimeout(() => {
+      void api(`/inventory-counts/${countSessionId}`, 'PUT', {
+        title: countTitle,
+        lines: Object.entries(counts).map(([materialId, count]) => ({ materialId, countedQuantity: count.quantity, countedAt: count.at })),
+      }).then(() => {
+        setCountSyncError('');
+        setSaved(true);
+        void cache.invalidateQueries({ queryKey: ['inventory-counts'] });
+      }).catch((error) => {
+        setSaved(false);
+        setCountSyncError((error as Error).message);
+      });
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [cache, countReady, countSessionId, countStatus, countTitle, counts]);
   const materials = query.data || [];
   const active = materials.filter((row) => row.active !== false);
   const locationOptions = [
@@ -130,6 +219,7 @@ function StockCenterContent({
     ['expired', 'soon'].includes(expiryInfo(row.expiryDate).state),
   );
   const updateCount = (row: Row, input: string) => {
+    setSaved(false);
     if (input === '') {
       setCounts((value) => {
         const next = { ...value };
@@ -148,6 +238,63 @@ function StockCenterContent({
         at: new Date().toISOString(),
       },
     }));
+  };
+  const startCount = async () => {
+    if (!canCount) return;
+    setSaved(false);
+    try {
+      const title = `Contagem física · ${new Date().toLocaleDateString('pt-BR')}`;
+      const created = await api<{ id: string }>('/inventory-counts', 'POST', { title });
+      setCountSessionId(created.id);
+      setCountTitle(title);
+      setCountStatus('DRAFT');
+      setCounts({});
+      setCountReady(false);
+      setCountSyncError('');
+      setClear(false);
+      await cache.invalidateQueries({ queryKey: ['inventory-counts'] });
+    } catch (error) {
+      setCountSyncError((error as Error).message);
+      toast((error as Error).message, true);
+      setSaved(false);
+    }
+  };
+  const approveCount = async () => {
+    if (!countSessionId) return;
+    setBusyCountAction(true);
+    try {
+      await api(`/inventory-counts/${countSessionId}`, 'PUT', {
+        title: countTitle,
+        lines: Object.entries(counts).map(([materialId, count]) => ({ materialId, countedQuantity: count.quantity, countedAt: count.at })),
+      });
+      await api(`/inventory-counts/${countSessionId}/approve`, 'POST', {});
+      setCountStatus('APPROVED');
+      await Promise.all([cache.invalidateQueries({ queryKey: ['inventory-counts'] }), countDetail.refetch()]);
+      toast('Contagem aprovada. Os ajustes ainda precisam ser aplicados.');
+    } catch (error) {
+      toast((error as Error).message, true);
+    } finally {
+      setBusyCountAction(false);
+    }
+  };
+  const applyCount = async () => {
+    if (!countSessionId) return;
+    setBusyCountAction(true);
+    try {
+      const result = await api<{ adjustments: unknown[] }>(`/inventory-counts/${countSessionId}/apply`, 'POST', {});
+      setCountStatus('APPLIED');
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ['inventory-counts'] }),
+        cache.invalidateQueries({ queryKey: ['stock-center-materials'] }),
+        query.refetch(),
+        countDetail.refetch(),
+      ]);
+      toast(`${result.adjustments.length} ajuste(s) de inventário aplicado(s).`);
+    } catch (error) {
+      toast((error as Error).message, true);
+    } finally {
+      setBusyCountAction(false);
+    }
   };
   const exportRows = (rows: Row[], kind: Tab): Report => ({
     title: 'Central de estoque · ' + tabs[kind],
@@ -356,23 +503,29 @@ function StockCenterContent({
         </div>
         {tab === 'inventory' && (
           <div className="stock-center-note">
-            <p>
-              Rascunho de conferência salvo neste navegador para seu usuário. A contagem não altera
-              o saldo. Se o saldo mudar depois da contagem, reconfira o material antes de registrar
-              uma correção.
-            </p>
-            <p role="status">
-              {saved
-                ? 'Rascunho salvo neste navegador.'
-                : 'Não foi possível salvar. Exporte a contagem antes de sair.'}
-            </p>
-            <button
-              type="button"
-              disabled={!Object.keys(counts).length}
-              onClick={() => setClear(true)}
-            >
-              Iniciar nova contagem
-            </button>
+            <div className="form-grid">
+              <label>Contagem compartilhada
+                <select value={countSessionId} onChange={(event) => {
+                  const selected = countsList.data?.rows.find((entry) => entry.id === event.target.value);
+                  setCountSessionId(event.target.value);
+                  setCountTitle(selected?.title || '');
+                  setCountStatus(selected?.status || 'DRAFT');
+                  setCounts({});
+                  setCountReady(false);
+                }}>
+                  <option value="">Selecione uma contagem</option>
+                  {(countsList.data?.rows || []).map((entry) => <option key={entry.id} value={entry.id}>{entry.title || 'Contagem'} · {entry.status} · {entry.createdBy.name}</option>)}
+                </select>
+              </label>
+              <label>Título da contagem
+                <input value={countTitle} disabled={!canCount || countStatus !== 'DRAFT'} onChange={(event) => { setSaved(false); setCountTitle(event.target.value); }} />
+              </label>
+            </div>
+            <p>Rascunhos são sincronizados no banco para usuários autorizados. A contagem não altera o saldo até a aprovação e aplicação.</p>
+            <p role="status">{countSyncError ? `Sincronização pendente: ${countSyncError}` : saved ? 'Dados sincronizados com o sistema.' : 'Salvando contagem…'}</p>
+            {canCount && <button type="button" disabled={busyCountAction} onClick={() => setClear(true)}>Iniciar nova contagem</button>}
+            {canApproveCount && countStatus === 'DRAFT' && <button type="button" disabled={busyCountAction || !countReady || !Object.keys(counts).length || !saved} onClick={() => void approveCount()}>Aprovar contagem</button>}
+            {canApproveCount && countStatus === 'APPROVED' && <button type="button" className="primary" disabled={busyCountAction} onClick={() => void applyCount()}>Aplicar ajustes ao estoque</button>}
           </div>
         )}
         {tab === 'purchase' && (
@@ -398,12 +551,12 @@ function StockCenterContent({
           </div>
         ) : (
           <>
-            <p>
+            <p className="stock-center-result-meta">
               {visible.length} materiais na consulta · Atualização:{' '}
               {new Date(query.dataUpdatedAt).toLocaleString('pt-BR')}
             </p>
             <div className="table-wrap">
-              <table>
+              <table className="stock-center-table">
                 <thead>
                   <tr>
                     <th>Código</th>
@@ -460,6 +613,7 @@ function StockCenterContent({
                                 type="number"
                                 min="0"
                                 step="1"
+                                disabled={!canCount || !countSessionId || countStatus !== 'DRAFT' || !countReady}
                                 aria-label={'Contagem de ' + row.code}
                                 value={count?.quantity ?? ''}
                                 placeholder="Não contado"
@@ -551,20 +705,11 @@ function StockCenterContent({
       </section>
       {clear && (
         <Modal title="Iniciar nova contagem" onClose={() => setClear(false)}>
-          <p>
-            O rascunho atual será apagado deste navegador. Exporte o inventário para guardar a
-            conferência antes de continuar.
-          </p>
+          <p>A contagem atual será mantida no histórico. Uma nova contagem compartilhada será criada no banco e poderá ser atualizada por outros usuários autorizados.</p>
           <div className="form-actions">
             <button onClick={() => setClear(false)}>Cancelar</button>
-            <button
-              className="danger"
-              onClick={() => {
-                setCounts({});
-                setClear(false);
-              }}
-            >
-              Apagar rascunho e iniciar
+            <button className="primary" disabled={busyCountAction} onClick={() => void startCount()}>
+              Criar nova contagem
             </button>
           </div>
         </Modal>

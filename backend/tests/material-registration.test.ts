@@ -8,6 +8,11 @@ const mocks = vi.hoisted(() => ({
   movement: vi.fn(),
   audit: vi.fn(),
   category: vi.fn(),
+  lot: vi.fn(),
+  lotUpdate: vi.fn(),
+  lotCreate: vi.fn(),
+  allocation: vi.fn(),
+  materialUpdate: vi.fn(),
 }));
 vi.mock('../src/repositories/db.js', () => ({ db: { $transaction: mocks.transaction } }));
 import { catalog } from '../src/routes/catalog.js';
@@ -27,9 +32,16 @@ beforeEach(() => {
   mocks.create.mockImplementation(({ data }) => Promise.resolve({ ...data, id }));
   mocks.movement.mockResolvedValue({ id: 'movement' });
   mocks.audit.mockResolvedValue({});
+  mocks.lot.mockResolvedValue(null);
+  mocks.lotCreate.mockImplementation(({ data }) => Promise.resolve({ id: 'lot', ...data }));
+  mocks.lotUpdate.mockResolvedValue({});
+  mocks.allocation.mockResolvedValue({});
+  mocks.materialUpdate.mockResolvedValue({});
   mocks.transaction.mockImplementation((callback) =>
     callback({
-      material: { create: mocks.create },
+      stockLot: { findUnique: mocks.lot, create: mocks.lotCreate, update: mocks.lotUpdate, findFirst: vi.fn().mockResolvedValue(null) },
+      stockLotAllocation: { create: mocks.allocation },
+      material: { create: mocks.create, update: mocks.materialUpdate },
       category: { upsert: mocks.category },
       stockMovement: { create: mocks.movement },
       auditLog: { create: mocks.audit },

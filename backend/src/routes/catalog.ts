@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { db } from '../repositories/db.js';
 import { AppError } from '../utils/stock.js';
 import { move } from '../services/stock.js';
+import { receiveStockLot, refreshMaterialExpiry } from '../services/lots.js';
 import { allow, writers } from '../middlewares/auth.js';
 import { publicUser } from '../utils/session.js';
 import {
@@ -65,6 +66,16 @@ app.post('/materials', allow(writers), async (req, res) => {
           notes: 'Saldo inicial',
         },
       });
+      const initialLot = await receiveStockLot(tx, {
+        materialId: row.id,
+        lotNumber: `INICIAL-${code}`,
+        expiryDate: data.expiryDate,
+        quantity: initialBalance,
+        supplierId: data.supplierId || undefined,
+        unitPrice: data.unitPrice,
+      });
+      await tx.stockLotAllocation.create({ data: { movementId: movement.id, lotId: initialLot.id, quantity: initialBalance } });
+      await refreshMaterialExpiry(tx, row.id);
       await tx.auditLog.create({
         data: {
           userId: req.session.id,
@@ -391,15 +402,32 @@ app.post('/users', allow(['ADMIN']), async (req, res) => {
   });
   res.status(201).json(publicUser(row));
 });
-app.get('/audit', allow(['ADMIN']), async (_req, res) =>
-  res.json(
-    await db.auditLog.findMany({
+app.get('/audit', allow(['ADMIN']), async (req, res) => {
+  const page = z.coerce.number().int().min(1).default(1).parse(req.query.page);
+  const pageSize = z.coerce.number().int().min(1).max(100).default(25).parse(req.query.pageSize);
+  const q = z.string().trim().max(200).default('').parse(req.query.q);
+  const where: Prisma.AuditLogWhereInput = q
+    ? {
+        OR: [
+          { operation: { contains: q, mode: 'insensitive' } },
+          { recordId: { contains: q, mode: 'insensitive' } },
+          { ip: { contains: q, mode: 'insensitive' } },
+          { user: { name: { contains: q, mode: 'insensitive' } } },
+        ],
+      }
+    : {};
+  const [rows, total] = await Promise.all([
+    db.auditLog.findMany({
+      where,
       include: { user: { select: { name: true } } },
-      orderBy: { date: 'desc' },
-      take: 1000,
+      orderBy: [{ date: 'desc' }, { id: 'desc' }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     }),
-  ),
-);
+    db.auditLog.count({ where }),
+  ]);
+  res.json({ rows, total, page, pageSize });
+});
 app.post('/reports/log', allow(['ADMIN', 'MANAGER', 'VIEWER']), async (req, res) => {
   const report = z.string().min(1).max(100).parse(req.body.report);
   await db.auditLog.create({
